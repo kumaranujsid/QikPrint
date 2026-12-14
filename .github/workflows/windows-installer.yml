@@ -1,0 +1,37 @@
+name: Windows installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**', 'src-tauri/**', 'public/**', 'package-lock.json', '.github/workflows/windows-installer.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      # Settings > Secrets and variables > Actions > Variables > SITE_URL
+      VITE_PUBLIC_APP_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Warn if the website address is missing
+        if: env.VITE_PUBLIC_APP_URL == ''
+        run: echo "::warning::SITE_URL is not set, so this installer's shop QR codes will not work"
+      - run: npm ci
+      - run: npm run tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QikPrint-Windows-Setup
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
