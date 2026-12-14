@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <title>QikPrint</title>
+    <style>
+      .initial-splash {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        gap: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .np-splash-scale {
+        width: 160px;
+        height: 160px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .np-splash-wrapper {
+        position: relative;
+        width: 260px;
+        height: 260px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transform: scale(0.615);
+        flex-shrink: 0;
+      }
+      .np-splash-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        padding: 6px;
+        background: conic-gradient(from 0deg, #ff5a5f, #ffd54f, #00bfa5, #38bdf8, #8b5cf6, #ff5a5f);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        animation: npSplashRotate 1.8s linear infinite;
+        filter: drop-shadow(0 0 10px rgba(0, 191, 165, 0.35));
+      }
+      .np-splash-mark { width: 180px; height: 180px; z-index: 2; animation: npSplashPulse 2s infinite ease-in-out; }
+      @keyframes npSplashRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @keyframes npSplashPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.93); } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="initial-splash">
+        <div class="np-splash-scale">
+          <div class="np-splash-wrapper">
+            <div class="np-splash-ring"></div>
+            <img class="np-splash-mark" src="/logo.png" alt="QikPrint" />
+          </div>
+        </div>
+        <div style="color:#64748b;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;">QikPrint</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
