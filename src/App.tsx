@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { invoke } from '@tauri-apps/api/core'
 import { listen, UnlistenFn } from '@tauri-apps/api/event'
 import { openPath, openUrl } from '@tauri-apps/plugin-opener'
-import { supabase, ShopRecord, CloudPrintJob, SupporterRecord, deleteTempDoc } from './supabaseClient'
+import { supabase, ShopRecord, CloudPrintJob, SupporterRecord, deleteTempDoc, downloadTempDoc, getTempDocSignedUrl, SUPABASE_URL } from './supabaseClient'
 import { siteConfig } from './config/siteConfig'
 import { LogoLoader } from './components/LogoLoader'
 
@@ -162,7 +162,12 @@ function HostOption({
   )
 }
 
-const PERMANENT_PUBLIC_URL = 'https://nearbyprint.in'
+// Where your copy of the web app is deployed; shop QR codes point here
+const PERMANENT_PUBLIC_URL: string =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_PUBLIC_APP_URL ||
+  (window.location.protocol === 'https:' && !window.location.hostname.endsWith('localhost')
+    ? window.location.origin
+    : 'https://set-your-site-url.invalid')
 
 function getDefaultPublicUrl(): string {
   return PERMANENT_PUBLIC_URL
@@ -803,6 +808,16 @@ export default function App() {
 
       if (checkErr) throw checkErr
 
+      // Other owners' rows are hidden by row level security, so ask the public lookup too
+      if (!existingShop) {
+        const { data: taken } = await supabase.rpc('get_public_shop', { p_shop_id: cleanId }).maybeSingle()
+        if (taken) {
+          setOnboardingError(`"${cleanId}" is already taken by another shop. Please choose a different Unique Shop ID.`)
+          setIsSavingShop(false)
+          return
+        }
+      }
+
       if (existingShop && (existingShop as ShopRecord).user_id && (existingShop as ShopRecord).user_id !== authSession.user.id) {
         setOnboardingError(`"${cleanId}" is already taken by another shop. Please choose a different Unique Shop ID.`)
         setIsSavingShop(false)
@@ -1212,6 +1227,20 @@ export default function App() {
     }
   }
 
+  // Preview a private cloud document through a 60-second signed link
+  const handleViewCloudDoc = async (fileUrl: string) => {
+    // In a browser the tab must open during the click, or it is popup-blocked
+    const tab = isTauri ? null : window.open('', '_blank')
+    try {
+      const url = await getTempDocSignedUrl(fileUrl)
+      if (tab) tab.location.href = url
+      else await openUrl(url)
+    } catch (err) {
+      tab?.close()
+      alert(`Could not open document: ${String(err)}`)
+    }
+  }
+
   // Accept and print a Cloud job (Download -> Print -> Update Supabase -> Delete from temp_docs)
   const handleAcceptCloudJob = async (job: PrintJob) => {
     if (!job.file_url) return
@@ -1231,9 +1260,8 @@ export default function App() {
 
     try {
       // 1. Download file bytes from Supabase Storage
-      const res = await fetch(job.file_url)
-      if (!res.ok) throw new Error(`Download failed: ${res.statusText}`)
-      const arrayBuffer = await res.arrayBuffer()
+      const blob = await downloadTempDoc(job.file_url)
+      const arrayBuffer = await blob.arrayBuffer()
       const bytes = Array.from(new Uint8Array(arrayBuffer))
 
       // 2. Submit to local print queue
@@ -2109,7 +2137,7 @@ export default function App() {
                         ) : job.file_url ? (
                           <button
                             type="button"
-                            onClick={() => window.open(job.file_url, '_blank')}
+                            onClick={() => handleViewCloudDoc(job.file_url!)}
                             title="View Cloud Document"
                             className="p-3 bg-indigo-500/10 text-indigo-500 rounded-xl shrink-0 cursor-pointer transition-all hover:scale-105"
                           >
@@ -2199,7 +2227,7 @@ export default function App() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => window.open(job.file_url, '_blank')}
+                            onClick={() => handleViewCloudDoc(job.file_url!)}
                             className="gap-1.5 h-8 text-xs"
                           >
                             <ExternalLink className="w-3.5 h-3.5" /> View Doc
@@ -2472,7 +2500,7 @@ export default function App() {
                   <div className="p-3.5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl flex items-center justify-between">
                     <div>
                       <span className="font-bold text-indigo-500 text-xs block">Supabase SaaS Platform Status</span>
-                      <span className="text-[11px] text-muted-foreground">URL: https://xxabrfeoskaiwhldqhyc.supabase.co</span>
+                      <span className="text-[11px] text-muted-foreground">URL: {SUPABASE_URL}</span>
                     </div>
                     <span className="text-xs font-bold text-emerald-500 bg-emerald-500/15 px-2 py-0.5 rounded-full">
                       Connected 🟢

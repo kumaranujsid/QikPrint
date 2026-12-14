@@ -289,13 +289,11 @@ export default function CustomerUploadPortal() {
     const fetchShop = async (isFirst = false) => {
       try {
         const { data } = await supabase
-          .from('shops')
-          .select('*')
-          .eq('shop_unique_id', resolved)
+          .rpc('get_public_shop', { p_shop_id: resolved })
           .maybeSingle()
 
         if (data) {
-          setShopDetails(data)
+          setShopDetails(data as ShopRecord)
           // Check if last_active_at is within 90 seconds
           setIsShopOnline(isShopLive((data as ShopRecord).last_active_at))
         } else {
@@ -1228,9 +1226,7 @@ export default function CustomerUploadPortal() {
     try {
       // 0A. Check Shop Online Heartbeat
       const { data: latestShop } = await supabase
-        .from('shops')
-        .select('last_active_at')
-        .eq('shop_unique_id', shopId)
+        .rpc('get_public_shop', { p_shop_id: shopId })
         .maybeSingle()
 
       if (latestShop && !isShopLive((latestShop as ShopRecord).last_active_at)) {
@@ -1241,14 +1237,10 @@ export default function CustomerUploadPortal() {
       }
 
       // 0B. Rate Limit Check (Max 3 pending jobs per client_session_id)
-      const { count: pendingCount, error: countErr } = await supabase
-        .from('print_jobs')
-        .select('id', { count: 'exact', head: true })
-        .eq('shop_unique_id', shopId)
-        .eq('status', 'pending')
-        .eq('client_session_id', clientSessionId)
+      const { data: pendingCount, error: countErr } = await supabase
+        .rpc('pending_job_count', { p_shop_id: shopId, p_session_id: clientSessionId })
 
-      if (!countErr && (pendingCount ?? 0) >= 3) {
+      if (!countErr && Number(pendingCount ?? 0) >= 3) {
         alert('Rate limit reached: You already have 3 pending print jobs. Please wait for the shopkeeper to print or reject them.')
         setIsSubmitting(false)
         return
@@ -1264,7 +1256,7 @@ export default function CustomerUploadPortal() {
         .from('temp_docs')
         .upload(storagePath, payloadBlob, {
           cacheControl: '3600',
-          upsert: true,
+          upsert: false,
           contentType: payloadBlob.type || 'image/jpeg',
         })
 
@@ -1275,7 +1267,7 @@ export default function CustomerUploadPortal() {
 
       setSubmitProgress(75)
 
-      // 2. Get Public Storage URL
+      // 2. Object URL, stored as an identifier only (the bucket is private)
       const { data: publicUrlData } = supabase.storage
         .from('temp_docs')
         .getPublicUrl(storagePath)

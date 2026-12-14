@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
-export const SUPABASE_URL = 'https://xxabrfeoskaiwhldqhyc.supabase.co'
-export const SUPABASE_KEY = 'sb_publishable_EPME-m5k1dF6n8atFFlpXQ_Dx4UVNtb'
+export const SUPABASE_URL = 'https://hivwxriflxrfalojqnix.supabase.co'
+export const SUPABASE_KEY = 'sb_publishable_wZwnvuhPAwuhcijnuB61Aw_KTjR0KyQ'
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
@@ -89,4 +89,21 @@ export async function deleteTempDoc(fileUrl: string): Promise<boolean> {
     console.warn('Error deleting temp doc:', err)
     return false
   }
+}
+
+/**
+ * temp_docs is private. A job's file_url only identifies the object; reading it
+ * needs the signed-in owner of that shop.
+ */
+export async function downloadTempDoc(fileUrl: string): Promise<Blob> {
+  const { data, error } = await supabase.storage.from('temp_docs').download(getStoragePathFromUrl(fileUrl))
+  if (error || !data) throw new Error(`Download failed: ${error?.message ?? 'no data'}`)
+  return data
+}
+
+/** Short-lived link for previewing a customer document. */
+export async function getTempDocSignedUrl(fileUrl: string): Promise<string> {
+  const { data, error } = await supabase.storage.from('temp_docs').createSignedUrl(getStoragePathFromUrl(fileUrl), 60)
+  if (error || !data) throw new Error(error?.message ?? 'Could not open document')
+  return data.signedUrl
 }
