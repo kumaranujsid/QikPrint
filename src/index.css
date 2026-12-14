@@ -46,7 +46,7 @@
   }
 }
 
-/* NearbyPrint 4-Quadrant Logo Loader */
+/* QikPrint Logo Loader */
 .np-loader-wrapper {
   position: relative;
   width: 260px;
@@ -176,4 +176,10 @@
     background: #ffffff !important;
     padding: 24px;
   }
+}
+
+.np-loader-mark {
+  width: 180px;
+  height: 180px;
+  z-index: 2;
 }

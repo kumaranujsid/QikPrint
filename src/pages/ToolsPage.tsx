@@ -294,7 +294,7 @@ export default function ToolsPage() {
       const origKb = Math.round(pdfImages.reduce((acc, i) => acc + i.size, 0) / 1024)
       const outKb = Math.round(pdfBlob.size / 1024)
       setLastPdfInfo({ origKb, outKb })
-      triggerDownload(pdfBlob, `NearbyPrint_Document_${pdfImages.length}pages.pdf`)
+      triggerDownload(pdfBlob, `QikPrint_Document_${pdfImages.length}pages.pdf`)
     } finally {
       setPdfBusy(false)
     }

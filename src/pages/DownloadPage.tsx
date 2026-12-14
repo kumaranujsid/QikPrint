@@ -63,7 +63,7 @@ export default function DownloadPage() {
           </span>
 
           <h1 className="mt-5 text-4xl font-semibold tracking-tight text-[#1d1d1f] sm:text-5xl">
-            NearbyPrint Desktop App
+            QikPrint Desktop App
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-[#6e6e73]">
             Turn any Windows or macOS shop computer into a zero-cable, QR-powered wireless print counter in under 2 minutes.
@@ -135,7 +135,7 @@ export default function DownloadPage() {
             <ol className="mt-5 space-y-4 text-sm text-[#6e6e73]">
               <li className="flex gap-3">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0071e3] text-xs font-semibold text-white">1</span>
-                <span><strong className="text-[#1d1d1f]">Install &amp; Launch:</strong> Run the NearbyPrint installer on your counter PC and choose your B&amp;W and Color printers.</span>
+                <span><strong className="text-[#1d1d1f]">Install &amp; Launch:</strong> Run the QikPrint installer on your counter PC and choose your B&amp;W and Color printers.</span>
               </li>
               <li className="flex gap-3">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0071e3] text-xs font-semibold text-white">2</span>

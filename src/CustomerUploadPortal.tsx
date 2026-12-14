@@ -8,7 +8,7 @@ import { LogoLoader } from './components/LogoLoader'
 // -------------------------------------------------------------
 const I18N = {
   en: {
-    portalTitle: 'NearbyPrint Self-Service',
+    portalTitle: 'QikPrint Self-Service',
     langLabel: 'हिन्दी',
     cloudBadge: 'Cloud Online',
     customerNameLabel: 'Customer Name',
@@ -78,7 +78,7 @@ const I18N = {
     alertUploadFail: 'Print upload failed. Please try again.',
   },
   hi: {
-    portalTitle: 'NearbyPrint सेल्फ़-सर्विस',
+    portalTitle: 'QikPrint सेल्फ़-सर्विस',
     langLabel: 'English',
     cloudBadge: 'क्लाउड ऑनलाइन',
     customerNameLabel: 'ग्राहक का नाम',
@@ -232,7 +232,7 @@ const warpPerspective = warpPerspectiveTransform
 export default function CustomerUploadPortal() {
   // Localization
   const [lang, setLang] = useState<'en' | 'hi'>(() => {
-    const saved = localStorage.getItem('nearby_portal_lang')
+    const saved = localStorage.getItem('qik_portal_lang')
     if (saved === 'en' || saved === 'hi') return saved
     return (typeof navigator !== 'undefined' && navigator.language && navigator.language.toLowerCase().startsWith('hi')) ? 'hi' : 'en'
   })
@@ -241,7 +241,7 @@ export default function CustomerUploadPortal() {
   const toggleLanguage = () => {
     const next = lang === 'en' ? 'hi' : 'en'
     setLang(next)
-    localStorage.setItem('nearby_portal_lang', next)
+    localStorage.setItem('qik_portal_lang', next)
   }
 
   // Shop Context from URL
@@ -251,10 +251,10 @@ export default function CustomerUploadPortal() {
   const [isShopOnline, setIsShopOnline] = useState<boolean>(true)
   const [clientSessionId] = useState<string>(() => {
     try {
-      const existing = localStorage.getItem('nearby_client_session_id')
+      const existing = localStorage.getItem('qik_client_session_id')
       if (existing) return existing
       const generated = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
-      localStorage.setItem('nearby_client_session_id', generated)
+      localStorage.setItem('qik_client_session_id', generated)
       return generated
     } catch {
       return `sess_${Date.now()}`
@@ -280,10 +280,10 @@ export default function CustomerUploadPortal() {
     }
 
     if (!resolved) {
-      resolved = localStorage.getItem('nearby_last_visited_shop') || 'nootan_prints'
+      resolved = localStorage.getItem('qik_last_visited_shop') || 'nootan_prints'
     }
     setShopId(resolved)
-    localStorage.setItem('nearby_last_visited_shop', resolved)
+    localStorage.setItem('qik_last_visited_shop', resolved)
 
     // Load shop details and check 90-second heartbeat
     const fetchShop = async (isFirst = false) => {
@@ -322,7 +322,7 @@ export default function CustomerUploadPortal() {
   // Form State
   const [customerName, setCustomerName] = useState<string>(() => {
     try {
-      const saved = localStorage.getItem('nearby_customer_name')
+      const saved = localStorage.getItem('qik_customer_name')
       if (saved && saved.trim()) return saved
       const randomNum = Math.floor(1000 + Math.random() * 9000)
       return `Customer #${randomNum}`
@@ -1231,7 +1231,7 @@ export default function CustomerUploadPortal() {
 
       if (latestShop && !isShopLive((latestShop as ShopRecord).last_active_at)) {
         setIsShopOnline(false)
-        alert('Shop Counter is currently Offline. Please ask the shopkeeper to open NearbyPrint.')
+        alert('Shop Counter is currently Offline. Please ask the shopkeeper to open QikPrint.')
         setIsSubmitting(false)
         return
       }
@@ -1352,7 +1352,7 @@ export default function CustomerUploadPortal() {
       {/* Top Header */}
       <header className="bg-[#131b2e] border-b border-[#1e293b] sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-sm">
         <div className="flex items-center gap-2.5">
-          <img src="/logo.png" alt="NearbyPrint" className="w-8 h-8 rounded-lg shadow-sm object-contain bg-white p-0.5" />
+          <img src="/logo.png" alt="QikPrint" className="w-8 h-8 rounded-lg shadow-sm object-contain bg-white p-0.5" />
           <div>
             <div className="font-bold text-sm leading-tight text-white flex items-center gap-1.5">
               <span>{t.portalTitle}</span>
@@ -1402,7 +1402,7 @@ export default function CustomerUploadPortal() {
             </div>
             <h2 className="text-lg font-bold text-white">Counter Offline</h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Shop Counter is currently Offline. Please ask the shopkeeper to open NearbyPrint.
+              Shop Counter is currently Offline. Please ask the shopkeeper to open QikPrint.
             </p>
             <button
               type="button"
@@ -1427,7 +1427,7 @@ export default function CustomerUploadPortal() {
                     const randomNum = Math.floor(1000 + Math.random() * 9000)
                     const newName = `Customer #${randomNum}`
                     setCustomerName(newName)
-                    try { localStorage.setItem('nearby_customer_name', newName) } catch {}
+                    try { localStorage.setItem('qik_customer_name', newName) } catch {}
                   }}
                   className="text-[10px] text-blue-400 hover:text-blue-300 font-medium transition-colors"
                 >
@@ -1439,7 +1439,7 @@ export default function CustomerUploadPortal() {
                 value={customerName}
                 onChange={e => {
                   setCustomerName(e.target.value)
-                  try { localStorage.setItem('nearby_customer_name', e.target.value) } catch {}
+                  try { localStorage.setItem('qik_customer_name', e.target.value) } catch {}
                 }}
                 placeholder={t.customerPlaceholder}
                 className="w-full px-3.5 py-2.5 bg-transparent border border-[#1e293b] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl text-sm text-white placeholder-slate-500 outline-none transition-all"
@@ -2007,7 +2007,7 @@ export default function CustomerUploadPortal() {
               <div className="text-[9px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">
                 Advertisement
               </div>
-              <div className="text-xs font-semibold text-slate-200">NearbyPrint Smart Self-Service</div>
+              <div className="text-xs font-semibold text-slate-200">QikPrint Smart Self-Service</div>
               <div className="text-[11px] text-slate-400">Fast · 100% Private · Zero WhatsApp Hassle</div>
             </div>
 

@@ -335,7 +335,7 @@ export default function AdminPanel() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold">NearbyPrint Super Admin</h1>
+              <h1 className="text-lg font-bold">QikPrint Super Admin</h1>
               <p className="text-xs text-slate-400">Privacy-First Analytics Console</p>
             </div>
           </div>
@@ -415,7 +415,7 @@ export default function AdminPanel() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold tracking-tight">NearbyPrint Super Admin</h1>
+              <h1 className="text-base font-bold tracking-tight">QikPrint Super Admin</h1>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                 <Lock className="w-2.5 h-2.5" /> Privacy-First
               </span>

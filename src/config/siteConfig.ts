@@ -1,6 +1,8 @@
 export const siteConfig = {
-  brandName: 'NearbyPrint',
-  domain: 'https://nearbyprint.in',
+  brandName: 'QikPrint',
+  domain:
+    (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_PUBLIC_APP_URL ||
+    window.location.origin,
   tagline: 'Print from anywhere in the shop. Zero cables. Zero Wi-Fi passwords.',
   creator: {
     name: 'Nootan Kumar',
@@ -16,13 +18,13 @@ export const siteConfig = {
     qrImagePath: '/donate-qr.png',
   },
   github: {
-    repoOwner: 'imnootan',
-    repoName: 'nearbyprint-web',
-    releasesApiUrl: 'https://api.github.com/repos/imnootan/nearbyprint-web/releases/latest',
-    releasesPageUrl: 'https://github.com/imnootan/nearbyprint-web/releases/latest',
+    repoOwner: 'kumaranujsid',
+    repoName: 'qikprint',
+    releasesApiUrl: 'https://api.github.com/repos/kumaranujsid/qikprint/releases/latest',
+    releasesPageUrl: 'https://github.com/kumaranujsid/qikprint/releases/latest',
     fallbackVersion: 'v0.2.0',
-    fallbackWindowsUrl: 'https://github.com/imnootan/nearbyprint-web/releases/latest',
-    fallbackMacUrl: 'https://github.com/imnootan/nearbyprint-web/releases/latest',
+    fallbackWindowsUrl: 'https://github.com/kumaranujsid/qikprint/releases/latest',
+    fallbackMacUrl: 'https://github.com/kumaranujsid/qikprint/releases/latest',
   },
   adsense: {
     // Replace with your approved AdSense publisher ID (e.g. 'ca-pub-1234567890123456')

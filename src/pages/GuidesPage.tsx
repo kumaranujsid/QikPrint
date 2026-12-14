@@ -27,11 +27,11 @@ const ARTICLES: GuideArticle[] = [
       },
       {
         heading: 'Step 1: Capture Clean, Straight Photos',
-        body: 'Place the ID card on a contrasting, well-lit surface such as a dark wooden desk. Avoid overhead flash glare directly on glossy PVC cards. Using NearbyPrint’s built-in 4-corner perspective cropper, you can straighten tilted camera angles in seconds so all four edges are parallel.',
+        body: 'Place the ID card on a contrasting, well-lit surface such as a dark wooden desk. Avoid overhead flash glare directly on glossy PVC cards. Using QikPrint’s built-in 4-corner perspective cropper, you can straighten tilted camera angles in seconds so all four edges are parallel.',
       },
       {
         heading: 'Step 2: Remove Shadows with Adaptive Filtering',
-        body: 'Phone cameras often cast a hand shadow across half of the card. Instead of increasing global brightness (which washes out small text and QR codes), use an adaptive threshold or shadow-removal filter like NearbyPrint’s Crisp B&W or Magic Color mode. This keeps the paper background pure white while preserving the sharpness of the 12-digit Aadhaar number and QR code.',
+        body: 'Phone cameras often cast a hand shadow across half of the card. Instead of increasing global brightness (which washes out small text and QR codes), use an adaptive threshold or shadow-removal filter like QikPrint’s Crisp B&W or Magic Color mode. This keeps the paper background pure white while preserving the sharpness of the 12-digit Aadhaar number and QR code.',
       },
       {
         heading: 'Step 3: Upper Half vs. Center Placement on A4',
@@ -57,11 +57,11 @@ const ARTICLES: GuideArticle[] = [
       },
       {
         heading: 'How QR Scan-to-Print Solves Both Problems',
-        body: 'With NearbyPrint, your shop PC runs a lightweight desktop receiver connected to your USB or network printers. You print one QR standee and keep it on the counter. Customers scan the QR code with their mobile data or any network — no Wi-Fi password needed — and upload their PDF or photo directly in their mobile browser.',
+        body: 'With QikPrint, your shop PC runs a lightweight desktop receiver connected to your USB or network printers. You print one QR standee and keep it on the counter. Customers scan the QR code with their mobile data or any network — no Wi-Fi password needed — and upload their PDF or photo directly in their mobile browser.',
       },
       {
         heading: 'Dual Printer Routing Saves Manual Clicking',
-        body: 'Customers choose Black & White or Color on their phone before submitting. When you click Accept on your counter PC, NearbyPrint automatically routes B&W jobs to your fast Laser printer and Color jobs to your Inkjet printer, eliminating accidental color prints on expensive ink.',
+        body: 'Customers choose Black & White or Color on their phone before submitting. When you click Accept on your counter PC, QikPrint automatically routes B&W jobs to your fast Laser printer and Color jobs to your Inkjet printer, eliminating accidental color prints on expensive ink.',
       },
     ],
   },
@@ -82,12 +82,12 @@ const ARTICLES: GuideArticle[] = [
         body: 'Students, working professionals, and families are increasingly cautious about where their KYC documents are stored. Advertising "Auto-Deleted After Printing" right on your counter QR standee immediately builds confidence and sets your shop apart.',
       },
       {
-        heading: 'How NearbyPrint Enforces Auto-Deletion',
-        body: 'NearbyPrint treats every uploaded file as ephemeral. When a job is submitted via the cloud portal, it is stored temporarily only until the shopkeeper prints or rejects it. The moment the print command finishes spooling to the Windows or macOS print queue, the desktop app deletes both the temporary local spool file and the cloud storage object.',
+        heading: 'How QikPrint Enforces Auto-Deletion',
+        body: 'QikPrint treats every uploaded file as ephemeral. When a job is submitted via the cloud portal, it is stored temporarily only until the shopkeeper prints or rejects it. The moment the print command finishes spooling to the Windows or macOS print queue, the desktop app deletes both the temporary local spool file and the cloud storage object.',
       },
       {
         heading: 'Client-Side Tools Keep Data on Your Own Device',
-        body: 'For formatting tasks like our ID Card A4 Sheet Maker, Passport Photo Maker, and Image-to-PDF Compressor on nearbyprint.in/tools, zero bytes are sent to any server — all canvas rendering happens strictly inside your browser.',
+        body: 'For formatting tasks like our ID Card A4 Sheet Maker, Passport Photo Maker, and Image-to-PDF Compressor on the /tools page of this site, zero bytes are sent to any server — all canvas rendering happens strictly inside your browser.',
       },
     ],
   },
@@ -109,7 +109,7 @@ const ARTICLES: GuideArticle[] = [
       },
       {
         heading: 'Preventing Blurry Scaling Issues',
-        body: 'Always match the paper size selected in the web portal with the physical paper loaded in your printer tray. Sending an A4 image to a 4×6 tray without matching page bounds causes clipping or tiny margins. NearbyPrint passes explicit PaperSize and Orientation metadata directly to your printer driver.',
+        body: 'Always match the paper size selected in the web portal with the physical paper loaded in your printer tray. Sending an A4 image to a 4×6 tray without matching page bounds causes clipping or tiny margins. QikPrint passes explicit PaperSize and Orientation metadata directly to your printer driver.',
       },
       {
         heading: 'Optimizing B&W vs. Color Jobs',

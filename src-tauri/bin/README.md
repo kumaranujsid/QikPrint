@@ -1,6 +1,6 @@
 # Silent print sidecar
 
-Nearby Print prints through a bundled CLI tool so that nothing ever opens a
+QikPrint prints through a bundled CLI tool so that nothing ever opens a
 PDF viewer or a print dialog.
 
 ## What is in here
@@ -26,7 +26,7 @@ next to the application as `SumatraPDF.exe` on every build — into
 `target/release/` and into the installer's files. If this file is missing the
 build fails immediately rather than shipping an app that cannot print.
 
-Nearby Print invokes it as:
+QikPrint invokes it as:
 
 ```
 SumatraPDF.exe -print-to "Printer Name" -silent -exit-when-done "C:\path\job.pdf"

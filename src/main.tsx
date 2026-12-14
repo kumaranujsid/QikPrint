@@ -20,7 +20,7 @@ function PageFallback() {
     <div className="min-h-screen flex items-center justify-center bg-white">
       <LogoLoader
         size={140}
-        label="Loading NearbyPrint…"
+        label="Loading QikPrint…"
         labelClassName="text-xs font-semibold tracking-wider uppercase text-slate-500"
       />
     </div>
@@ -95,7 +95,7 @@ function RootRouter() {
     return <App />
   }
 
-  // Web Marketing, Tools & Content Routes (nearbyprint.in)
+  // Web Marketing, Tools & Content Routes (public website)
   return (
     <Suspense fallback={<PageFallback />}>
       {pathname.startsWith('/tools') ? (

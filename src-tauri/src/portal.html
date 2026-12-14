@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>NearbyPrint - Smart Self-Service Print Portal</title>
+  <title>QikPrint - Smart Self-Service Print Portal</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -545,7 +545,7 @@
   <header>
     <div class="logo">
       <div class="logo-icon">🖨️</div>
-      <span id="uiPortalTitle">NearbyPrint Self-Service</span>
+      <span id="uiPortalTitle">QikPrint Self-Service</span>
     </div>
     <div class="header-right">
       <button type="button" class="lang-btn" onclick="toggleLanguage()" id="langToggleBtn" title="Switch Language">
@@ -786,7 +786,7 @@
       <!-- AdSense / Banner placeholder -->
       <div class="ad-banner">
         <div style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Advertisement</div>
-        <div style="font-weight: 600; color: var(--text);">NearbyPrint Smart Self-Service</div>
+        <div style="font-weight: 600; color: var(--text);">QikPrint Smart Self-Service</div>
         <div style="font-size: 0.7rem;">Fast · 100% Private · Zero WhatsApp Hassle</div>
       </div>
 
@@ -825,7 +825,7 @@
     // -------------------------------------------------------------
     const I18N = {
       en: {
-        portalTitle: 'NearbyPrint Self-Service',
+        portalTitle: 'QikPrint Self-Service',
         langLabel: 'हिन्दी',
         wifiBadge: 'Local Wi-Fi',
         customerNameLabel: 'Customer Name',
@@ -892,7 +892,7 @@
         alertUploadFail: 'Print upload failed. Please ensure you are connected to the shop Wi-Fi network.',
       },
       hi: {
-        portalTitle: 'NearbyPrint सेल्फ़-सर्विस',
+        portalTitle: 'QikPrint सेल्फ़-सर्विस',
         langLabel: 'English',
         wifiBadge: 'लोकल वाई-फ़ाई',
         customerNameLabel: 'ग्राहक का नाम',
@@ -961,12 +961,12 @@
     };
 
     // Determine initial language: check localStorage, otherwise navigator.language
-    let currentLang = localStorage.getItem('nearby_portal_lang') ||
+    let currentLang = localStorage.getItem('qik_portal_lang') ||
       ((navigator.language && navigator.language.toLowerCase().startsWith('hi')) ? 'hi' : 'en');
 
     function applyLanguage(lang) {
       currentLang = lang;
-      localStorage.setItem('nearby_portal_lang', lang);
+      localStorage.setItem('qik_portal_lang', lang);
       const t = I18N[lang];
 
       document.getElementById('uiPortalTitle').innerText = t.portalTitle;
@@ -2445,7 +2445,7 @@
     }
 
     // -------------------------------------------------------------
-    // Submit Print Job to NearbyPrint Backend
+    // Submit Print Job to QikPrint Backend
     // -------------------------------------------------------------
     async function submitPrint() {
       const t = I18N[currentLang];
@@ -2492,17 +2492,17 @@
         const response = await fetch('/api/web-print', {
           method: 'POST',
           headers: {
-            'x-nearby-source': 'Web Portal',
-            'x-nearby-customer': encodeURIComponent(name),
-            'x-nearby-job-name': encodeURIComponent(filename),
-            'x-nearby-copies': String(copies),
-            'x-nearby-color': colorMode,
-            'x-nearby-is-card': isCard ? 'true' : 'false',
-            'x-nearby-card-layout': cardLayout,
-            'x-nearby-placement': cardPlacement,
-            'x-nearby-paper-size': paperSize,
-            'x-nearby-orientation': orientation,
-            'x-nearby-duplex': docSides,
+            'x-qik-source': 'Web Portal',
+            'x-qik-customer': encodeURIComponent(name),
+            'x-qik-job-name': encodeURIComponent(filename),
+            'x-qik-copies': String(copies),
+            'x-qik-color': colorMode,
+            'x-qik-is-card': isCard ? 'true' : 'false',
+            'x-qik-card-layout': cardLayout,
+            'x-qik-placement': cardPlacement,
+            'x-qik-paper-size': paperSize,
+            'x-qik-orientation': orientation,
+            'x-qik-duplex': docSides,
             'Content-Type': payloadBlob.type || 'application/octet-stream',
           },
           body: payloadBlob,

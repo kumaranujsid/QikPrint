@@ -1,5 +1,5 @@
 // =============================================================
-// NearbyPrint - Client-Side Auto Corner Detection & Perspective Warp
+// QikPrint - Client-Side Auto Corner Detection & Perspective Warp
 // 100% Zero-Server Load: OpenCV.js (Lazy Loaded) + Pure Canvas Engine
 // =============================================================
 

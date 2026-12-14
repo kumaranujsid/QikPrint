@@ -1,6 +1,6 @@
-# One-time, run as Administrator: opens Windows Defender Firewall for Nearby Print.
+# One-time, run as Administrator: opens Windows Defender Firewall for QikPrint.
 #
-#   powershell -ExecutionPolicy Bypass -File .\scripts\enable-firewall.ps1 -ExePath "C:\Path\To\nearby-print.exe"
+#   powershell -ExecutionPolicy Bypass -File .\scripts\enable-firewall.ps1 -ExePath "C:\Path\To\qikprint.exe"
 #
 # The app does exactly this on startup via `netsh advfirewall`; use this script
 # when it could not (the app logs "firewall: rules were not installed" if it was
@@ -22,8 +22,8 @@ if (-not (Test-Path -LiteralPath $ExePath)) {
 }
 
 $rules = @(
-    @{ Name = "NearbyPrint - allow TCP 8631"; Protocol = "TCP"; LocalPort = "8631" },
-    @{ Name = "NearbyPrint - allow UDP 5353"; Protocol = "UDP"; LocalPort = "5353" }
+    @{ Name = "QikPrint - allow TCP 8631"; Protocol = "TCP"; LocalPort = "8631" },
+    @{ Name = "QikPrint - allow UDP 5353"; Protocol = "UDP"; LocalPort = "5353" }
 )
 
 foreach ($rule in $rules) {
@@ -48,4 +48,4 @@ foreach ($rule in $rules) {
     Write-Host "Allowed $($rule.Protocol) $($rule.LocalPort) for $ExePath" -ForegroundColor Green
 }
 
-Write-Host "Done. Nearby Print can now be discovered and reached on the local network."
+Write-Host "Done. QikPrint can now be discovered and reached on the local network."

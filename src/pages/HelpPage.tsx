@@ -7,11 +7,11 @@ import { supabase, SupporterRecord } from '../supabaseClient'
 const FAQS = [
   {
     q: 'Customer ko "Counter Offline" dikh raha hai toh kya karein?',
-    a: 'Ensure karein ki aapke counter PC par NearbyPrint Desktop App khula hua hai aur internet se connected hai. App har kuch seconds me online heartbeat bhejta hai. Agar app band hai toh use open karein aur 5 second baad customer page refresh karein.',
+    a: 'Ensure karein ki aapke counter PC par QikPrint Desktop App khula hua hai aur internet se connected hai. App har kuch seconds me online heartbeat bhejta hai. Agar app band hai toh use open karein aur 5 second baad customer page refresh karein.',
   },
   {
     q: 'Printer connect kaise karein (B&W aur Color alag-alag)?',
-    a: 'NearbyPrint app me Dual Printer Assignment section me jayein. Wahan aapke Windows/Mac par installed saare USB aur Wi-Fi printers ki list dikhegi. B&W ke liye Laser printer aur Color/Photo ke liye Inkjet printer select karein.',
+    a: 'QikPrint app me Dual Printer Assignment section me jayein. Wahan aapke Windows/Mac par installed saare USB aur Wi-Fi printers ki list dikhegi. B&W ke liye Laser printer aur Color/Photo ke liye Inkjet printer select karein.',
   },
   {
     q: '4×6 Photo ya ID Card ka size sahi nahi aa raha?',
@@ -59,7 +59,7 @@ export default function HelpPage() {
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !message.trim()) return
-    const subject = encodeURIComponent(`NearbyPrint Support Request from ${name.trim()}`)
+    const subject = encodeURIComponent(`QikPrint Support Request from ${name.trim()}`)
     const body = encodeURIComponent(`Name: ${name.trim()}\nEmail: ${email.trim() || 'Not provided'}\n\nMessage:\n${message.trim()}`)
     window.location.href = `mailto:${siteConfig.creator.email}?subject=${subject}&body=${body}`
     setSent(true)
@@ -75,7 +75,7 @@ export default function HelpPage() {
               How can we help?
             </h1>
             <p className="mt-3 text-base text-[#6e6e73]">
-              Quick troubleshooting answers and direct contact with the creator of NearbyPrint.
+              Quick troubleshooting answers and direct contact with the creator of QikPrint.
             </p>
           </div>
 
@@ -93,7 +93,7 @@ export default function HelpPage() {
             ))}
           </div>
 
-          {/* Support NearbyPrint — Scan to Pay + Live Supporters Wall */}
+          {/* Support QikPrint — Scan to Pay + Live Supporters Wall */}
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
             {/* Scan to Pay QR Card */}
             <div className="rounded-3xl border border-black/[0.08] bg-white p-7 shadow-sm flex flex-col items-center text-center">
@@ -102,7 +102,7 @@ export default function HelpPage() {
                 UPI Support
               </span>
               <h2 className="mt-3 text-lg font-semibold tracking-tight text-[#1d1d1f]">
-                Support NearbyPrint — Scan to Pay
+                Support QikPrint — Scan to Pay
               </h2>
 
               <div className="mt-5 rounded-3xl bg-gradient-to-br from-indigo-500/10 via-[#fbfbfd] to-purple-500/10 p-3 ring-1 ring-black/[0.06] shadow-sm transition-transform duration-300 hover:scale-[1.02]">
@@ -110,7 +110,7 @@ export default function HelpPage() {
                   {!qrImgError ? (
                     <img
                       src={siteConfig.support.qrImagePath}
-                      alt="Support NearbyPrint UPI QR"
+                      alt="Support QikPrint UPI QR"
                       onError={() => setQrImgError(true)}
                       className="w-52 max-h-64 rounded-xl object-contain bg-white mx-auto"
                     />
@@ -154,7 +154,7 @@ export default function HelpPage() {
                 </span>
               </div>
               <p className="mt-1 text-xs text-[#6e6e73]">
-                Shop owners &amp; community members helping keep NearbyPrint fast and accessible.
+                Shop owners &amp; community members helping keep QikPrint fast and accessible.
               </p>
 
               <div className="mt-5 flex-1 overflow-y-auto max-h-64 space-y-2.5 pr-1">
@@ -258,7 +258,7 @@ export default function HelpPage() {
                 <h2 className="mt-2 text-2xl font-semibold">{siteConfig.creator.name}</h2>
                 <p className="mt-1 text-xs text-white/70">{siteConfig.creator.role}</p>
                 <p className="mt-4 text-xs leading-relaxed text-white/75">
-                  NearbyPrint is independently engineered to help photocopy shops, cyber cafes, and students print faster without compromising document privacy.
+                  QikPrint is independently engineered to help photocopy shops, cyber cafes, and students print faster without compromising document privacy.
                 </p>
               </div>
               <div className="mt-6 space-y-2.5 text-xs">

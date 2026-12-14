@@ -2493,27 +2493,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nearby-print"
-version = "0.2.0"
-dependencies = [
- "axum",
- "hostname",
- "ipp",
- "local-ip-address",
- "mdns-sd",
- "printers",
- "reqwest",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-opener",
- "tauri-plugin-single-instance",
- "tokio",
- "uuid",
-]
-
-[[package]]
 name = "neli"
 version = "0.7.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3118,6 +3097,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "qikprint"
+version = "0.2.0"
+dependencies = [
+ "axum",
+ "hostname",
+ "ipp",
+ "local-ip-address",
+ "mdns-sd",
+ "printers",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-opener",
+ "tauri-plugin-single-instance",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]

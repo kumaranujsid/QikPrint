@@ -1,7 +1,7 @@
 {
-  "productName": "Nearby Print",
+  "productName": "QikPrint",
   "version": "0.1.0",
-  "identifier": "com.nearbyprint.app",
+  "identifier": "com.qikprint.app",
   "bundle": {
     "active": true,
     "targets": ["nsis"],
@@ -28,7 +28,7 @@
   "app": {
     "windows": [
       {
-        "title": "Nearby Print",
+        "title": "QikPrint",
         "width": 800,
         "height": 700,
         "resizable": true,

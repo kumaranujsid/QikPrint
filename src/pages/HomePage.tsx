@@ -71,7 +71,7 @@ export default function HomePage() {
                   Instant QR Scan-to-Print
                 </h3>
                 <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#6e6e73]">
-                  Place a NearbyPrint standee on your desk. Customers scan with any phone camera and upload PDFs, photos,
+                  Place a QikPrint standee on your desk. Customers scan with any phone camera and upload PDFs, photos,
                   or ID cards in under a second — no app install, no WhatsApp number exchange, and no Wi-Fi password required.
                 </p>
               </div>
@@ -117,7 +117,7 @@ export default function HomePage() {
                   Auto-Delete Privacy
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#6e6e73]">
-                  Unlike WhatsApp chat history, NearbyPrint automatically purges temporary customer documents immediately
+                  Unlike WhatsApp chat history, QikPrint automatically purges temporary customer documents immediately
                   after the print job completes or is rejected.
                 </p>
               </div>
@@ -134,7 +134,7 @@ export default function HomePage() {
                 </h3>
                 <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#6e6e73]">
                   Assign your fast Laser printer for Black &amp; White documents and your Inkjet/Photo printer for Color or
-                  4×6 photo sheets. NearbyPrint routes every incoming job to the right hardware automatically.
+                  4×6 photo sheets. QikPrint routes every incoming job to the right hardware automatically.
                 </p>
               </div>
               <div className="mt-8 flex flex-wrap items-center gap-4">

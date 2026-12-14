@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
-# NearbyPrint fixup, part 3 - remove the port that still names the old address.
-#   `NearbyPrint - Nootan` now runs on loopback, so nothing points at
+# QikPrint fixup, part 3 - remove the port that still names the old address.
+#   `QikPrint - Nootan` now runs on loopback, so nothing points at
 #   http://192.168.1.6:8631/ipp/print any more. Remove-PrinterPort refuses it
 #   (it belongs to the Internet Print Provider rather than a port monitor), so
 #   the provider's own registry record is removed with the spooler stopped.
@@ -12,10 +12,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $LogPath) { $LogPath = Join-Path $env:TEMP 'nearbyprint-fixup3.log' }
+if (-not $LogPath) { $LogPath = Join-Path $env:TEMP 'qikprint-fixup3.log' }
 
 function Say($Text) { "$(Get-Date -Format 'HH:mm:ss')  $Text" | Add-Content -LiteralPath $LogPath }
-Set-Content -LiteralPath $LogPath -Value ("=== NearbyPrint fixup 3 " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " ===")
+Set-Content -LiteralPath $LogPath -Value ("=== QikPrint fixup 3 " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " ===")
 
 $Identity  = [Security.Principal.WindowsIdentity]::GetCurrent()
 $Principal = New-Object Security.Principal.WindowsPrincipal($Identity)
@@ -35,7 +35,7 @@ if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 $Stale = 'http://192.168.1.6:8631/ipp/print'
 $Loopback = 'http://127.0.0.1:8631/ipp/print'
-$Queue = 'NearbyPrint - Nootan'
+$Queue = 'QikPrint - Nootan'
 
 # 0. Never remove something a queue still points at.
 $Users = @(Get-Printer | Where-Object { $_.PortName -eq $Stale })

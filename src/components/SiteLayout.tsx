@@ -34,7 +34,7 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children, activePath = '
           >
             <img
               src="/logo.png"
-              alt="NearbyPrint Logo"
+              alt="QikPrint Logo"
               className="h-7 w-7 rounded-lg object-contain shadow-sm ring-1 ring-black/5"
             />
             <span className="text-[15px] font-semibold tracking-tight text-[#1d1d1f]">
@@ -139,7 +139,7 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children, activePath = '
               <ul className="space-y-2 text-xs">
                 <li><button type="button" onClick={() => go('/guides')} className="hover:text-[#1d1d1f]">Printing Guides</button></li>
                 <li><button type="button" onClick={() => go('/help')} className="hover:text-[#1d1d1f]">Help & Troubleshooting</button></li>
-                <li><button type="button" onClick={() => go('/about')} className="hover:text-[#1d1d1f]">About NearbyPrint</button></li>
+                <li><button type="button" onClick={() => go('/about')} className="hover:text-[#1d1d1f]">About QikPrint</button></li>
               </ul>
             </div>
             <div>

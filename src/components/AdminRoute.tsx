@@ -118,7 +118,7 @@ export default function AdminRoute({ children }: AdminRouteProps) {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-lg font-bold">NearbyPrint Super Admin</h1>
+              <h1 className="text-lg font-bold">QikPrint Super Admin</h1>
               <p className="text-xs text-slate-400">Privacy-First Analytics Console</p>
             </div>
           </div>

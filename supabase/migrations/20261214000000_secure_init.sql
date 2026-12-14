@@ -1,4 +1,4 @@
--- NearbyPrint: full schema with row level security.
+-- QikPrint: full schema with row level security.
 -- Customers (anon) can upload a file and queue a job, but cannot list or read either.
 
 -- Tables ---------------------------------------------------------------------

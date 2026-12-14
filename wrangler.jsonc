@@ -1,5 +1,5 @@
 {
-  "name": "nearbyprint-web",
+  "name": "qikprint-web",
   "compatibility_date": "2026-11-28",
   "assets": {
     "directory": "./dist",

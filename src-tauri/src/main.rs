@@ -28,7 +28,7 @@ use tauri::{Emitter, Manager};
 use tokio::sync::mpsc;
 use uuid::Uuid;
 
-const SERVICE_NAME_PREFIX: &str = "NearbyPrint";
+const SERVICE_NAME_PREFIX: &str = "QikPrint";
 
 /// The network-facing IPP server: the one phones, other PCs and every host
 /// this app advertises over mDNS answer on.
@@ -47,7 +47,7 @@ const LOCAL_PROXY_PORT: u16 = 8632;
 /// rule and is never reachable from the network.
 const LOOPBACK: &str = "127.0.0.1";
 
-/// The mDNS service type every NearbyPrint host registers under - the same
+/// The mDNS service type every QikPrint host registers under - the same
 /// record a phone browses, so a Windows client discovers a host exactly the
 /// way the phone app does.
 const MDNS_SERVICE_TYPE: &str = "_ipp._tcp.local.";
@@ -217,10 +217,10 @@ fn log_to_file(line: &str) {
         let mut out = Vec::new();
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
-                out.push(dir.join("nearby-print.log"));
+                out.push(dir.join("qikprint.log"));
             }
         }
-        out.push(std::env::temp_dir().join("nearby-print.log"));
+        out.push(std::env::temp_dir().join("qikprint.log"));
         out
     }
 
@@ -270,7 +270,7 @@ macro_rules! logln {
 }
 
 fn job_dir() -> PathBuf {
-    let dir = std::env::temp_dir().join("nearbyprint-jobs");
+    let dir = std::env::temp_dir().join("qikprint-jobs");
     let _ = std::fs::create_dir_all(&dir);
     dir
 }
@@ -316,7 +316,7 @@ fn save_document_to_temp(document: &[u8], format: &str) -> (PathBuf, String, Str
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis();
-    let filename = format!("nearby_print_{}_{}.{}", Uuid::new_v4().simple(), ts, ext);
+    let filename = format!("qik_print_{}_{}.{}", Uuid::new_v4().simple(), ts, ext);
     let path = dir.join(&filename);
     let _ = std::fs::write(&path, document);
     let size = document.len() as u64;
@@ -336,7 +336,7 @@ struct AppState {
     /// hosts. Kept apart from `mdns` on purpose: discovery has to work on a PC
     /// that is not broadcasting at all, which is exactly the client role.
     discovery_daemon: Mutex<Option<ServiceDaemon>>,
-    /// Every NearbyPrint host seen on the LAN, as last emitted to the UI.
+    /// Every QikPrint host seen on the LAN, as last emitted to the UI.
     discovered_hosts: Arc<Mutex<Vec<DiscoveredHost>>>,
     /// Loopback proxy lifecycle, tracked separately from `server_shutdown`
     /// because the proxy outlives broadcast cycles - it is up from launch to
@@ -512,10 +512,8 @@ struct PrinterInfo {
 
 fn is_self_uri(uri: &str) -> bool {
     let lower = uri.to_lowercase();
-    lower.contains("nearby%20print._ipp")
-        || lower.contains("nearby%20print._ipps")
-        || lower.contains("nearby print._ipp")
-        || lower.contains("nearby print._ipps")
+    lower.contains("qikprint._ipp")
+        || lower.contains("qikprint._ipps")
         || lower.contains(&format!(":{IPP_PORT}/"))
         || lower.contains(&format!(":{IPP_PORT}?"))
 }
@@ -534,7 +532,7 @@ fn is_self_uri(uri: &str) -> bool {
 ///
 /// * `<device name>` - exactly what `Add to Windows` creates;
 /// * [`VIRTUAL_PRINTER_NAME`] - the relay client's virtual printer;
-/// * anything still beginning "NearbyPrint" - a queue left behind by a rename.
+/// * anything still beginning "QikPrint" - a queue left behind by a rename.
 ///   `update_printer_name` moves the advertisement but not the Windows queue,
 ///   so the old one keeps pointing at us under the old name.
 fn is_our_own_queue(name: &str, device_name: &str) -> bool {
@@ -775,12 +773,12 @@ fn check_firewall_status() -> bool {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         let out = Command::new("netsh")
-            .args(["advfirewall", "firewall", "show", "rule", "name=NearbyPrint - allow TCP 8631", "verbose"])
+            .args(["advfirewall", "firewall", "show", "rule", "name=QikPrint - allow TCP 8631", "verbose"])
             .creation_flags(CREATE_NO_WINDOW)
             .output();
         if let Ok(output) = out {
             let text = String::from_utf8_lossy(&output.stdout);
-            if text.contains("NearbyPrint - allow TCP 8631") && text.contains("Enabled:                              Yes") {
+            if text.contains("QikPrint - allow TCP 8631") && text.contains("Enabled:                              Yes") {
                 for line in text.lines() {
                     if let Some(val) = line.strip_prefix("Program:") {
                         let trimmed = val.trim();
@@ -806,15 +804,15 @@ async fn fix_windows_firewall() -> Result<String, String> {
     {
         let script = r#"
             $ErrorActionPreference = 'Stop'
-            netsh advfirewall firewall delete rule name="NearbyPrint - allow TCP 8631" | Out-Null
-            netsh advfirewall firewall add rule name="NearbyPrint - allow TCP 8631" dir=in action=allow protocol=TCP localport=8631 profile=any enable=yes
-            netsh advfirewall firewall delete rule name="NearbyPrint - allow UDP 5353" | Out-Null
-            netsh advfirewall firewall add rule name="NearbyPrint - allow UDP 5353" dir=in action=allow protocol=UDP localport=5353 profile=any enable=yes
-            netsh advfirewall firewall delete rule name="NearbyPrint IPP" | Out-Null
-            netsh advfirewall firewall add rule name="NearbyPrint IPP" dir=in action=allow protocol=TCP localport=8631,8632 profile=any enable=yes
-            Write-Output "OK: Windows Firewall opened for NearbyPrint (TCP 8631, UDP 5353)"
+            netsh advfirewall firewall delete rule name="QikPrint - allow TCP 8631" | Out-Null
+            netsh advfirewall firewall add rule name="QikPrint - allow TCP 8631" dir=in action=allow protocol=TCP localport=8631 profile=any enable=yes
+            netsh advfirewall firewall delete rule name="QikPrint - allow UDP 5353" | Out-Null
+            netsh advfirewall firewall add rule name="QikPrint - allow UDP 5353" dir=in action=allow protocol=UDP localport=5353 profile=any enable=yes
+            netsh advfirewall firewall delete rule name="QikPrint IPP" | Out-Null
+            netsh advfirewall firewall add rule name="QikPrint IPP" dir=in action=allow protocol=TCP localport=8631,8632 profile=any enable=yes
+            Write-Output "OK: Windows Firewall opened for QikPrint (TCP 8631, UDP 5353)"
         "#;
-        run_elevated_script("NearbyPrint-FirewallFix.ps1", script)
+        run_elevated_script("QikPrint-FirewallFix.ps1", script)
     }
     #[cfg(not(windows))]
     {
@@ -917,11 +915,11 @@ async fn update_printer_name(
 /// actionable message instead of a spooler error), re-runs itself elevated
 /// (both paths need administrator), is idempotent, and never opens a wizard.
 const CLIENT_SCRIPT_TEMPLATE: &str = r#"# ---------------------------------------------------------------------------
-# Nearby Print - one-click printer setup for Windows 10 / 11
+# QikPrint - one-click printer setup for Windows 10 / 11
 # Generated for {{PRINTER_NAME}} at {{IPP_URL}}
 #
 #   Right-click this file -> Run with PowerShell
-#   or: powershell -NoProfile -ExecutionPolicy Bypass -File .\NearbyPrint-Setup.ps1
+#   or: powershell -NoProfile -ExecutionPolicy Bypass -File .\QikPrint-Setup.ps1
 # ---------------------------------------------------------------------------
 [CmdletBinding()]
 param(
@@ -964,7 +962,7 @@ if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 Write-Host ''
-Write-Host ('Nearby Print - adding ' + $Name) -ForegroundColor Cyan
+Write-Host ('QikPrint - adding ' + $Name) -ForegroundColor Cyan
 Write-Host ('  Server: ' + $Url)
 
 # The sharing PC must be broadcasting before Windows can probe it. Failing
@@ -982,7 +980,7 @@ try {
 
 if (-not $Reachable) {
     Write-Host ''
-    Bad ('Nearby Print is not reachable at ' + $Url)
+    Bad ('QikPrint is not reachable at ' + $Url)
     Write-Host '  Turn on "Wireless Broadcasting" on the sharing PC (and make sure'
     Write-Host '  this PC is on the same Wi-Fi network), then run this script again.'
     Write-Host ''
@@ -1079,7 +1077,7 @@ exit 0
 /// idempotent, never open a wizard. It runs on the *client* PC, so the probe
 /// is this machine's own port rather than a peer's.
 const LOCAL_PRINTER_SCRIPT: &str = r#"# ---------------------------------------------------------------------------
-# Nearby Print - local "virtual printer" for the relay client
+# QikPrint - local "virtual printer" for the relay client
 # Generated for {{PRINTER_NAME}} at {{IPP_URL}}
 # ---------------------------------------------------------------------------
 [CmdletBinding()]
@@ -1123,12 +1121,12 @@ if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 Write-Host ''
-Write-Host ('Nearby Print - installing ' + $Name) -ForegroundColor Cyan
+Write-Host ('QikPrint - installing ' + $Name) -ForegroundColor Cyan
 Write-Host ('  Local endpoint: ' + $Url)
 
 # 1. The queue only works while this app's loopback proxy is up. The proxy
 #    starts with the app itself - no toggle to remember - so a failure here
-#    means Nearby Print is not running, which is worth saying before Windows
+#    means QikPrint is not running, which is worth saying before Windows
 #    is asked to create anything.
 $Up = $false
 try {
@@ -1143,7 +1141,7 @@ try {
 if (-not $Up) {
     Write-Host ''
     Bad ('the local print server is not listening on ' + $Loopback + ':' + $Port)
-    Write-Host '  Open Nearby Print on this PC so the local proxy can start, then run this again.'
+    Write-Host '  Open QikPrint on this PC so the local proxy can start, then run this again.'
     Write-Host ''
     exit 1
 }
@@ -1242,7 +1240,7 @@ fn powershell_setup_script(ip: &str, printer_name: &str) -> String {
     // literal quote by doubling it.
     let name = printer_name.trim().replace('\'', "''");
     let name = if name.is_empty() {
-        "NearbyPrint".to_string()
+        "QikPrint".to_string()
     } else {
         name
     };
@@ -1354,7 +1352,7 @@ async fn add_windows_printer(
     }
     let name = state.printer_name.lock().unwrap().clone();
 
-    run_elevated_script("NearbyPrint-Setup.ps1", &powershell_setup_script(&ip, &name))
+    run_elevated_script("QikPrint-Setup.ps1", &powershell_setup_script(&ip, &name))
 }
 
 /// Writes `script` to the setup folder, runs it through PowerShell - the
@@ -1365,7 +1363,7 @@ async fn add_windows_printer(
 /// over, and the "how do we get the elevated half's output back?" problem is
 /// identical for both.
 fn run_elevated_script(file_name: &str, script: &str) -> Result<String, String> {
-    let dir = std::env::temp_dir().join("nearby-print-setup");
+    let dir = std::env::temp_dir().join("qikprint-setup");
     std::fs::create_dir_all(&dir).map_err(|e| format!("Cannot use that folder: {e}"))?;
     let script_path = dir.join(file_name);
     let log_path = dir.join("setup.log");
@@ -1432,7 +1430,7 @@ fn run_elevated_script(file_name: &str, script: &str) -> Result<String, String> 
 /// The queue `Ctrl+P` offers on a client PC. Deliberately not the same string
 /// as any queue the host side installs: one machine may do both, and two
 /// queues with one name would fight over which port they point at.
-const VIRTUAL_PRINTER_NAME: &str = "NearbyPrint (Local)";
+const VIRTUAL_PRINTER_NAME: &str = "QikPrint (Local)";
 
 /// Installs the loopback queue that lets any Windows app print into this one.
 ///
@@ -1459,7 +1457,7 @@ async fn install_virtual_printer(app: tauri::AppHandle) -> Result<String, String
         .replace("{{IPP_URL}}", &url)
         .replace("{{PROXY_PORT}}", &LOCAL_PROXY_PORT.to_string())
         .replace("{{PRINTER_NAME}}", VIRTUAL_PRINTER_NAME);
-    run_elevated_script("NearbyPrint-VirtualPrinter.ps1", &script)
+    run_elevated_script("QikPrint-VirtualPrinter.ps1", &script)
 }
 
 /// What the relay is currently doing, for the UI to render.
@@ -2199,7 +2197,7 @@ async fn print_file(
         || device_uri_of(&printer).map(|u| is_self_uri(&u)).unwrap_or(false)
     {
         return Err(
-            "'Nearby Print' on this PC points back at this app. Choose a real printer.".into(),
+            "'QikPrint' on this PC points back at this app. Choose a real printer.".into(),
         );
     }
 
@@ -2278,7 +2276,7 @@ fn cancel_job(app: tauri::AppHandle, state: tauri::State<'_, AppState>, job_id: 
     }
     let info = state.jobs.update(job_id, |j| {
         j.info.status = "canceled".into();
-        j.info.message = "Rejected in Nearby Print".into();
+        j.info.message = "Rejected in QikPrint".into();
         j.ipp_state = JOB_CANCELED;
     });
     if let Some(info) = info {
@@ -2406,12 +2404,12 @@ async fn start_google_oauth(app: tauri::AppHandle) -> Result<String, String> {
                             let _ = tx.send(());
                         }
                         return axum::response::Html(
-                            "<!DOCTYPE html><html><head><meta charset='utf-8'><title>NearbyPrint Login</title></head><body style='font-family:system-ui;background:#090d16;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><div style='text-align:center;background:#131b2e;padding:32px 40px;border-radius:16px;border:1px solid #1e293b;'><h2 style='margin:0 0 8px;color:#34d399;'>Login Successful!</h2><p style='margin:0;color:#94a3b8;font-size:14px;'>You can close this browser tab and return to NearbyPrint.</p></div></body></html>".to_string(),
+                            "<!DOCTYPE html><html><head><meta charset='utf-8'><title>QikPrint Login</title></head><body style='font-family:system-ui;background:#090d16;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><div style='text-align:center;background:#131b2e;padding:32px 40px;border-radius:16px;border:1px solid #1e293b;'><h2 style='margin:0 0 8px;color:#34d399;'>Login Successful!</h2><p style='margin:0;color:#94a3b8;font-size:14px;'>You can close this browser tab and return to QikPrint.</p></div></body></html>".to_string(),
                         );
                     }
 
                     axum::response::Html(
-                        "<!DOCTYPE html><html><head><meta charset='utf-8'><title>NearbyPrint Login</title></head><body style='font-family:system-ui;background:#090d16;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><div id='msg' style='text-align:center;background:#131b2e;padding:32px 40px;border-radius:16px;border:1px solid #1e293b;'><h2 style='margin:0 0 8px;color:#60a5fa;'>Completing Sign In...</h2><p style='margin:0;color:#94a3b8;font-size:14px;'>Returning to NearbyPrint...</p></div><script>fetch('/auth/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({search:window.location.search,hash:window.location.hash})}).then(()=>{document.getElementById('msg').innerHTML='<h2 style=\"margin:0 0 8px;color:#34d399;\">Login Successful!</h2><p style=\"margin:0;color:#94a3b8;font-size:14px;\">You can close this browser tab and return to NearbyPrint.</p>';});</script></body></html>".to_string(),
+                        "<!DOCTYPE html><html><head><meta charset='utf-8'><title>QikPrint Login</title></head><body style='font-family:system-ui;background:#090d16;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><div id='msg' style='text-align:center;background:#131b2e;padding:32px 40px;border-radius:16px;border:1px solid #1e293b;'><h2 style='margin:0 0 8px;color:#60a5fa;'>Completing Sign In...</h2><p style='margin:0;color:#94a3b8;font-size:14px;'>Returning to QikPrint...</p></div><script>fetch('/auth/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({search:window.location.search,hash:window.location.hash})}).then(()=>{document.getElementById('msg').innerHTML='<h2 style=\"margin:0 0 8px;color:#34d399;\">Login Successful!</h2><p style=\"margin:0;color:#94a3b8;font-size:14px;\">You can close this browser tab and return to QikPrint.</p>';});</script></body></html>".to_string(),
                     )
                 }
             }),
@@ -2611,7 +2609,7 @@ fn txt_properties() -> [(&'static str, &'static str); 9] {
         ("txtvers", "1"),
         ("qtotal", "1"),
         ("rp", "ipp/print"),
-        ("ty", "NearbyPrint"),
+        ("ty", "QikPrint"),
         ("note", "Local Printer"),
         // Same contract as `document-format-supported`, plus `image/urf` in
         // the spelling AirPrint clients look for.
@@ -2632,8 +2630,8 @@ fn txt_property_map() -> HashMap<String, String> {
 
 /// The SRV target (and A-record name) this machine announces on mDNS.
 ///
-/// Unique per PC, and that is the whole point: when every NearbyPrint used the
-/// same `NearbyPrint.local.` target, an mDNS resolver merged *all* their A
+/// Unique per PC, and that is the whole point: when every QikPrint used the
+/// same `QikPrint.local.` target, an mDNS resolver merged *all* their A
 /// records under that one name, so each discovered instance resolved to
 /// whichever addresses the cache happened to hold - the host list then showed
 /// every entry pointing at the same PC. A per-machine name keeps each
@@ -2652,7 +2650,7 @@ fn mdns_server_hostname() -> String {
         .collect();
     let label = label.trim_matches('-');
     if label.is_empty() {
-        "nearbyprint-host.local.".into()
+        "qikprint-host.local.".into()
     } else {
         format!("{label}.local.")
     }
@@ -2761,7 +2759,7 @@ fn unregister_mdns(mdns: &ServiceDaemon, printer_name: &str) {
 // Host discovery (client role)
 // ---------------------------------------------------------------------------
 
-/// One NearbyPrint host found on the LAN, in the shape the UI needs.
+/// One QikPrint host found on the LAN, in the shape the UI needs.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 struct DiscoveredHost {
     /// The instance name the host registered under - the same string its own
@@ -2838,7 +2836,7 @@ fn discovered_hosts_snapshot(state: &tauri::State<'_, AppState>) -> Vec<Discover
         .unwrap_or_default()
 }
 
-/// Starts listening for other NearbyPrint hosts on `_ipp._tcp.local.`
+/// Starts listening for other QikPrint hosts on `_ipp._tcp.local.`
 ///
 /// The mirror image of `start_mdns_sd`: the very record a phone browses is
 /// browsed here, so "which PC has the printer" is answered by the network
@@ -3249,7 +3247,7 @@ fn relay_url(host: &str) -> Result<String, String> {
     }
     let lower = trimmed.to_ascii_lowercase();
     if lower.starts_with("https://") {
-        return Err("Only http:// is supported - Nearby Print does not speak TLS.".into());
+        return Err("Only http:// is supported - QikPrint does not speak TLS.".into());
     }
     // The scheme is stripped before the trailing slashes are, otherwise
     // `http://` would be trimmed down to `http:` and pass every check below
@@ -3508,21 +3506,21 @@ async fn web_print_post(
             .map(|s| s.to_string())
     };
 
-    let raw_customer = header_str("x-nearby-customer").unwrap_or_else(|| "Customer".into());
+    let raw_customer = header_str("x-qik-customer").unwrap_or_else(|| "Customer".into());
     let customer = urlencoding_decode(&raw_customer);
 
-    let raw_job_name = header_str("x-nearby-job-name").unwrap_or_else(|| "document.pdf".into());
+    let raw_job_name = header_str("x-qik-job-name").unwrap_or_else(|| "document.pdf".into());
     let job_name = urlencoding_decode(&raw_job_name);
 
-    let copies = header_str("x-nearby-copies")
+    let copies = header_str("x-qik-copies")
         .and_then(|v| v.parse::<u32>().ok())
         .unwrap_or(1)
         .clamp(1, 99);
 
-    let color_mode = header_str("x-nearby-color").unwrap_or_else(|| "bw".into());
-    let is_card = header_str("x-nearby-is-card").map(|v| v == "true").unwrap_or(false);
-    let paper_size = PaperSize::from_str_opt(header_str("x-nearby-paper-size").as_deref());
-    let orientation = if header_str("x-nearby-orientation")
+    let color_mode = header_str("x-qik-color").unwrap_or_else(|| "bw".into());
+    let is_card = header_str("x-qik-is-card").map(|v| v == "true").unwrap_or(false);
+    let paper_size = PaperSize::from_str_opt(header_str("x-qik-paper-size").as_deref());
+    let orientation = if header_str("x-qik-orientation")
         .as_deref()
         .is_some_and(|o| o.eq_ignore_ascii_case("landscape"))
     {
@@ -3621,7 +3619,7 @@ async fn ipp_get(
     Response::builder()
         .status(200)
         .header("Content-Type", "text/plain")
-        .body(Body::from("Nearby Print IPP Server is Online"))
+        .body(Body::from("QikPrint IPP Server is Online"))
         .unwrap()
 }
 
@@ -3740,14 +3738,14 @@ async fn send_document_to_host(
     let response = relay_client()
         .post(url)
         .header("Content-Type", content_type)
-        .header("X-Nearby-Job-Name", filename)
-        .header("X-Nearby-Job-Id", job_id.to_string())
-        .header("X-Nearby-Source", peer.ip().to_string())
+        .header("X-Qik-Job-Name", filename)
+        .header("X-Qik-Job-Id", job_id.to_string())
+        .header("X-Qik-Source", peer.ip().to_string())
         // The relay POST is plain document bytes, so the job-template values
         // the IPP client asked for travel as headers - without them the host
         // printed one portrait copy of every relayed job.
-        .header("X-Nearby-Copies", options.copies.to_string())
-        .header("X-Nearby-Orientation", options.orientation.to_string())
+        .header("X-Qik-Copies", options.copies.to_string())
+        .header("X-Qik-Orientation", options.orientation.to_string())
         .body(document.to_vec())
         .send()
         .await
@@ -4124,8 +4122,8 @@ async fn relay_print(
             .map(str::to_string)
     };
 
-    let source = header("x-nearby-source").unwrap_or_else(|| "relay".into());
-    let sent_name = header("x-nearby-job-name").unwrap_or_default();
+    let source = header("x-qik-source").unwrap_or_else(|| "relay".into());
+    let sent_name = header("x-qik-job-name").unwrap_or_default();
     let format = header("content-type")
         .unwrap_or_else(|| "application/pdf".into())
         .split(';')
@@ -4136,13 +4134,13 @@ async fn relay_print(
 
     // Copies / orientation the client asked for, travelled as headers (see
     // `send_document_to_host`). A sender that does not send them - an older
-    // NearbyPrint build, or a hand-made POST - still gets one portrait copy.
+    // QikPrint build, or a hand-made POST - still gets one portrait copy.
     let options = PrintOptions {
-        copies: header("x-nearby-copies")
+        copies: header("x-qik-copies")
             .and_then(|v| v.parse::<u32>().ok())
             .unwrap_or(1)
             .clamp(1, 999),
-        orientation: header("x-nearby-orientation")
+        orientation: header("x-qik-orientation")
             .and_then(|v| v.parse::<i32>().ok())
             .filter(|o| (ORIENTATION_PORTRAIT..=ORIENTATION_REVERSE_PORTRAIT).contains(o))
             .unwrap_or(ORIENTATION_PORTRAIT),
@@ -4193,7 +4191,7 @@ async fn relay_print(
         status: if will_print { "printing" } else { "pending" }.to_string(),
         message: if ours {
             format!(
-                "Relayed from {source} ({size} bytes) - held: '{chosen}' is Nearby Print's own queue"
+                "Relayed from {source} ({size} bytes) - held: '{chosen}' is QikPrint's own queue"
             )
         } else {
             format!("Relayed from {source} ({size} bytes)")
@@ -4807,14 +4805,14 @@ fn add_printer_attrs(resp: &mut IppRequestResponse, state: &IppState, printer_ur
         DelimiterTag::PrinterAttributes,
         IppAttribute::new(
             IppAttribute::PRINTER_INFO.try_into().unwrap(),
-            IppValue::TextWithoutLanguage("NearbyPrint Virtual Printer".try_into().unwrap()),
+            IppValue::TextWithoutLanguage("QikPrint Virtual Printer".try_into().unwrap()),
         ),
     );
     attrs.add(
         DelimiterTag::PrinterAttributes,
         IppAttribute::new(
             IppAttribute::PRINTER_MAKE_AND_MODEL.try_into().unwrap(),
-            IppValue::TextWithoutLanguage("NearbyPrint Virtual".try_into().unwrap()),
+            IppValue::TextWithoutLanguage("QikPrint Virtual".try_into().unwrap()),
         ),
     );
     attrs.add(
@@ -5228,7 +5226,7 @@ fn postscript_to_pdf(data: &[u8]) -> Option<Vec<u8>> {
     let gs = find_ghostscript()?;
     let dir = job_dir();
     let stamp = format!(
-        "nearby_print_{}_{}",
+        "qik_print_{}_{}",
         Uuid::new_v4().simple(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -5310,7 +5308,7 @@ fn check_mdns_status(state: tauri::State<'_, AppState>) -> bool {
 
 /// Prefix shared by every rule this app owns so they can be replaced cleanly.
 #[cfg(windows)]
-const FIREWALL_RULE_PREFIX: &str = "NearbyPrint";
+const FIREWALL_RULE_PREFIX: &str = "QikPrint";
 
 /// Makes sure inbound traffic is allowed for this executable:
 ///
@@ -5416,7 +5414,7 @@ fn main() {
         if std::env::var("WEBVIEW2_USER_DATA_FOLDER").is_err() {
             if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
                 let dev_dir = std::path::PathBuf::from(local_app_data)
-                    .join("com.nearbyprint.app-dev")
+                    .join("com.qikprint.app-dev")
                     .join("EBWebView");
                 let _ = std::fs::create_dir_all(&dev_dir);
                 std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", dev_dir);
@@ -5524,7 +5522,7 @@ fn main() {
             // earlier build points at *this* listener, and leaving it dead is
             // exactly the silent breakage this restore exists to prevent.
             // Restore local wireless IPP + mDNS printer broadcasting at startup
-            // so phones, Macs, and PCs on the same Wi-Fi immediately find NearbyPrint.
+            // so phones, Macs, and PCs on the same Wi-Fi immediately find QikPrint.
             if broadcast_preference(&handle) || relay_configured || true {
                 tauri::async_runtime::spawn(async move {
                     let state = handle.state::<AppState>();
@@ -5636,7 +5634,7 @@ trailer<</Root 1 0 R>>\n\
             // leaves a cached Windows queue pointing at a device that no
             // longer identifies itself the same way.
             printer_uuid: "0f65213b-14fd-4588-86a9-b23f054bb73e".into(),
-            printer_name: "NearbyPrint - Nootan".into(),
+            printer_name: "QikPrint - Nootan".into(),
             relay_host: Arc::new(Mutex::new(String::new())),
             selected_printer: Arc::new(Mutex::new(String::new())),
             relay_warning: Arc::new(Mutex::new(String::new())),
@@ -5939,8 +5937,8 @@ trailer<</Root 1 0 R>>\n\
         }
     }
 
-    /// Two NearbyPrint PCs used to answer mDNS with the *same* SRV target
-    /// (`NearbyPrint.local.`), so both instances resolved to whichever IP the
+    /// Two QikPrint PCs used to answer mDNS with the *same* SRV target
+    /// (`QikPrint.local.`), so both instances resolved to whichever IP the
     /// querier happened to see first - the device list then showed the right
     /// name against the wrong address, or the same machine twice.
     #[test]
@@ -5953,7 +5951,7 @@ trailer<</Root 1 0 R>>\n\
         let label = host.strip_suffix(".local.").unwrap();
         assert!(!label.is_empty(), "hostname label must not be empty");
         assert_ne!(
-            label, "nearbyprint",
+            label, "qikprint",
             "a shared label is exactly the collision that made two PCs resolve to one IP"
         );
         assert!(
@@ -6264,7 +6262,7 @@ trailer<</Root 1 0 R>>\n\
 
     #[test]
     fn client_script_targets_this_server_with_the_ip_driver() {
-        let script = powershell_setup_script("192.168.1.5", "NearbyPrint - Office");
+        let script = powershell_setup_script("192.168.1.5", "QikPrint - Office");
         assert!(script.contains("http://192.168.1.5:8631/ipp/print"));
         assert!(script.contains("'192.168.1.5'"));
         // Both install paths: the adaptive IPP port from a URL, and the
@@ -6299,7 +6297,7 @@ trailer<</Root 1 0 R>>\n\
 
     #[test]
     fn client_script_never_leaves_the_ipp_port_out() {
-        let script = powershell_setup_script("10.0.0.7", "NearbyPrint");
+        let script = powershell_setup_script("10.0.0.7", "QikPrint");
         // The full URL is the one and only endpoint the script ever hands
         // out, to both install paths.
         assert!(script.contains("$Url    = 'http://10.0.0.7:8631/ipp/print'"));
@@ -6316,7 +6314,7 @@ trailer<</Root 1 0 R>>\n\
         // A syntax error here is invisible until someone else runs the script
         // on their own machine, by which point it is their problem. Parse it
         // with PowerShell's own parser instead.
-        let script = powershell_setup_script("192.168.1.5", "NearbyPrint - Office");
+        let script = powershell_setup_script("192.168.1.5", "QikPrint - Office");
         let file = job_dir().join("client-script-syntax-check.ps1");
         std::fs::write(&file, &script).expect("the generated script must be writable");
 
@@ -6900,7 +6898,7 @@ trailer<</Root 1 0 R>>\n\
 
         let mut headers = HeaderMap::new();
         headers.insert("content-type", "application/pdf".parse().unwrap());
-        headers.insert("x-nearby-source", "192.168.1.99".parse().unwrap());
+        headers.insert("x-qik-source", "192.168.1.99".parse().unwrap());
 
         let response = relay_print(State(state), headers, Bytes::from(SAMPLE_PDF.to_vec())).await;
         assert_eq!(response.status(), 200);
@@ -6922,20 +6920,20 @@ trailer<</Root 1 0 R>>\n\
     #[test]
     fn only_queues_that_feed_back_into_us_are_recognized_as_ours() {
         // `Add to Windows` names the queue after the device...
-        assert!(is_our_own_queue("NearbyPrint - Nootan", "NearbyPrint - Nootan"));
-        assert!(is_our_own_queue("NEARBYPRINT - NOOTAN", "NearbyPrint - Nootan"));
+        assert!(is_our_own_queue("QikPrint - Nootan", "QikPrint - Nootan"));
+        assert!(is_our_own_queue("QIKPRINT - NOOTAN", "QikPrint - Nootan"));
         // ...the relay client's virtual printer is fixed...
         assert!(is_our_own_queue(VIRTUAL_PRINTER_NAME, "Something else"));
         // ...and a device renamed after the queue was installed still leaves
         // one pointing at us under the old, prefixed name.
-        assert!(is_our_own_queue("NearbyPrint - Office", "Office Printer"));
+        assert!(is_our_own_queue("QikPrint - Office", "Office Printer"));
 
         // Everything a real printer can be called passes through untouched.
-        assert!(!is_our_own_queue("HP LaserJet (Shop)", "NearbyPrint - Nootan"));
-        assert!(!is_our_own_queue("EPSON L3210 Series", "NearbyPrint - Nootan"));
-        assert!(!is_our_own_queue("Microsoft Print to PDF", "NearbyPrint - Nootan"));
-        assert!(!is_our_own_queue("", "NearbyPrint - Nootan"));
-        assert!(!is_our_own_queue("   ", "NearbyPrint - Nootan"));
+        assert!(!is_our_own_queue("HP LaserJet (Shop)", "QikPrint - Nootan"));
+        assert!(!is_our_own_queue("EPSON L3210 Series", "QikPrint - Nootan"));
+        assert!(!is_our_own_queue("Microsoft Print to PDF", "QikPrint - Nootan"));
+        assert!(!is_our_own_queue("", "QikPrint - Nootan"));
+        assert!(!is_our_own_queue("   ", "QikPrint - Nootan"));
     }
 
     /// A job whose printer PC never answered is printed here instead - but only
@@ -7072,7 +7070,7 @@ trailer<</Root 1 0 R>>\n\
         println!("converting with {}", gs.display());
 
         let ps = b"%!PS-Adobe-3.0\n/Helvetica findfont 24 scalefont setfont\n\
-                   72 720 moveto (Nearby Print) show\nshowpage\n%%EOF\n";
+                   72 720 moveto (QikPrint) show\nshowpage\n%%EOF\n";
         let pdf = postscript_to_pdf(ps).expect("ghostscript should render PostScript");
         assert!(pdf.starts_with(b"%PDF"), "converted document must be a real PDF");
     }
@@ -7233,7 +7231,7 @@ trailer<</Root 1 0 R>>\n\
         let info = ServiceInfo::new(
             "_ipp._tcp.local.",
             "Test Printer",
-            "NearbyPrint.local.",
+            "QikPrint.local.",
             "192.168.1.5",
             IPP_PORT,
             Some(txt_property_map()),
@@ -7280,7 +7278,7 @@ trailer<</Root 1 0 R>>\n\
         let info = ServiceInfo::new(
             AIRPRINT_SERVICE_TYPE,
             "Test Printer",
-            "NearbyPrint.local.",
+            "QikPrint.local.",
             "192.168.1.5",
             IPP_PORT,
             Some(txt_property_map()),

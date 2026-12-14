@@ -1,5 +1,5 @@
 [package]
-name = "nearby-print"
+name = "qikprint"
 version = "0.2.0"
 description = "A minimalist app to share a wired printer over local Wi-Fi."
 authors = ["you"]

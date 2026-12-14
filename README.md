@@ -1,4 +1,4 @@
-# NearbyPrint
+# QikPrint
 
 Scan-to-print for copy shops. Based on [imnootan/nearbyprint-web](https://github.com/imnootan/nearbyprint-web) by Nootan Kumar.
 

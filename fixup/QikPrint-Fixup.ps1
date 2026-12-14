@@ -1,8 +1,8 @@
 # ---------------------------------------------------------------------------
-# NearbyPrint - one-shot Windows fixup
-#   1. point `NearbyPrint - Nootan` at 127.0.0.1 (its port still names an old
+# QikPrint - one-shot Windows fixup
+#   1. point `QikPrint - Nootan` at 127.0.0.1 (its port still names an old
 #      address, and a connect that fails after 38s stalls every printer query)
-#   2. remove the foreign `NearbyPrint - Yogeshwar` queue (stuck in Error)
+#   2. remove the foreign `QikPrint - Yogeshwar` queue (stuck in Error)
 #   3. clear the "Use Printer Offline" flag on `HP LaserJet (Shop)`
 #
 # Elevated output never reaches the caller, so everything is mirrored to
@@ -14,10 +14,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $LogPath) { $LogPath = Join-Path $env:TEMP 'nearbyprint-fixup.log' }
+if (-not $LogPath) { $LogPath = Join-Path $env:TEMP 'qikprint-fixup.log' }
 
 function Say($Text) { "$(Get-Date -Format 'HH:mm:ss')  $Text" | Add-Content -LiteralPath $LogPath }
-Set-Content -LiteralPath $LogPath -Value ("=== NearbyPrint fixup " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " ===")
+Set-Content -LiteralPath $LogPath -Value ("=== QikPrint fixup " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " ===")
 
 # Add-Printer / Remove-Printer / service control all need administrator, so
 # this file relaunches itself once. One UAC prompt, nothing to type.
@@ -38,7 +38,7 @@ if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 $Driver = 'Microsoft IPP Class Driver'
-$Queue  = 'NearbyPrint - Nootan'
+$Queue  = 'QikPrint - Nootan'
 $Url    = 'http://127.0.0.1:8631/ipp/print'
 $Target = 'HP LaserJet (Shop)'
 
@@ -58,7 +58,7 @@ if (-not $Up) { exit 1 }
 
 # 1. Foreign queue discovered on the new network, already in Error. Its WSD
 #    port is another source of slow enumeration.
-$Foreign = 'NearbyPrint - Yogeshwar'
+$Foreign = 'QikPrint - Yogeshwar'
 if (Get-Printer -Name $Foreign -ErrorAction SilentlyContinue) {
     try {
         Remove-Printer -Name $Foreign -ErrorAction Stop

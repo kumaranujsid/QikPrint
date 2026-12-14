@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# NearbyPrint fixup, part 2
+# QikPrint fixup, part 2
 #   1. clear PRINTER_ATTRIBUTE_WORK_OFFLINE (0x400) on `HP LaserJet (Shop)`
 #      through the spooler API. Writing the registry while the service runs is
 #      overwritten from memory within seconds, and writing it while stopped was
@@ -14,10 +14,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $LogPath) { $LogPath = Join-Path $env:TEMP 'nearbyprint-fixup2.log' }
+if (-not $LogPath) { $LogPath = Join-Path $env:TEMP 'qikprint-fixup2.log' }
 
 function Say($Text) { "$(Get-Date -Format 'HH:mm:ss')  $Text" | Add-Content -LiteralPath $LogPath }
-Set-Content -LiteralPath $LogPath -Value ("=== NearbyPrint fixup 2 " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " ===")
+Set-Content -LiteralPath $LogPath -Value ("=== QikPrint fixup 2 " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " ===")
 
 $Identity  = [Security.Principal.WindowsIdentity]::GetCurrent()
 $Principal = New-Object Security.Principal.WindowsPrincipal($Identity)
@@ -36,7 +36,7 @@ if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 # --- Win32 spooler surface -------------------------------------------------
-Add-Type -Namespace NearbyFixup -Name Spooler -MemberDefinition @'
+Add-Type -Namespace QikFixup -Name Spooler -MemberDefinition @'
 [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)]
 public static extern bool OpenPrinter(string pPrinterName, out IntPtr phPrinter, IntPtr pDefault);
 [DllImport("winspool.drv", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -69,17 +69,17 @@ Say ("registry before: 0x{0:X}  WORK_OFFLINE={1}" -f $Before, [bool]($Before -ba
 $Handle = [IntPtr]::Zero
 $Cleared = $false
 try {
-    if (-not [NearbyFixup.Spooler]::OpenPrinter($Target, [ref]$Handle, [IntPtr]::Zero)) {
+    if (-not [QikFixup.Spooler]::OpenPrinter($Target, [ref]$Handle, [IntPtr]::Zero)) {
         throw ("OpenPrinter failed, Win32 error " + [Runtime.InteropServices.Marshal]::GetLastWin32Error())
     }
     $Needed = [uint32]0
-    [void][NearbyFixup.Spooler]::GetPrinter($Handle, 5, [IntPtr]::Zero, 0, [ref]$Needed)
+    [void][QikFixup.Spooler]::GetPrinter($Handle, 5, [IntPtr]::Zero, 0, [ref]$Needed)
     if ($Needed -eq 0) { throw 'GetPrinter(5) reported no bytes needed' }
 
     $Buf = [Runtime.InteropServices.Marshal]::AllocHGlobal([int]$Needed)
     try {
         $Got = [uint32]0
-        if (-not [NearbyFixup.Spooler]::GetPrinter($Handle, 5, $Buf, $Needed, [ref]$Got)) {
+        if (-not [QikFixup.Spooler]::GetPrinter($Handle, 5, $Buf, $Needed, [ref]$Got)) {
             throw ("GetPrinter(5) failed, Win32 error " + [Runtime.InteropServices.Marshal]::GetLastWin32Error())
         }
         $AttrField = [IntPtr]::Add($Buf, $AttrOffset)
@@ -91,7 +91,7 @@ try {
             $Cleared = $true
         } else {
             [Runtime.InteropServices.Marshal]::WriteInt32($AttrField, $New)
-            if (-not [NearbyFixup.Spooler]::SetPrinter($Handle, 5, $Buf, 0)) {
+            if (-not [QikFixup.Spooler]::SetPrinter($Handle, 5, $Buf, 0)) {
                 throw ("SetPrinter(5) failed, Win32 error " + [Runtime.InteropServices.Marshal]::GetLastWin32Error())
             }
             Say ("spooler after:   0x{0:X}  (0x{1:X} -> 0x{2:X})" -f $New, $Live, $New)
@@ -103,7 +103,7 @@ try {
 } catch {
     Say ('ERR  spooler API: ' + $_.Exception.Message)
 } finally {
-    if ($Handle -ne [IntPtr]::Zero) { [void][NearbyFixup.Spooler]::ClosePrinter($Handle) }
+    if ($Handle -ne [IntPtr]::Zero) { [void][QikFixup.Spooler]::ClosePrinter($Handle) }
 }
 
 # Fallback: stop the service, edit the value, start it again. Slower and it

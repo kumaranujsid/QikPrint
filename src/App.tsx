@@ -187,10 +187,10 @@ export default function App() {
 
   // Dual Printer Selection (B&W vs Color)
   const [selectedBwPrinter, setSelectedBwPrinter] = useState<string>(() => {
-    return localStorage.getItem('nearby_selected_bw_printer') || localStorage.getItem('nearby_selected_printer') || ''
+    return localStorage.getItem('qik_selected_bw_printer') || localStorage.getItem('qik_selected_printer') || ''
   })
   const [selectedColorPrinter, setSelectedColorPrinter] = useState<string>(() => {
-    return localStorage.getItem('nearby_selected_color_printer') || ''
+    return localStorage.getItem('qik_selected_color_printer') || ''
   })
 
   const [isFetchingPrinters, setIsFetchingPrinters] = useState(true)
@@ -198,56 +198,56 @@ export default function App() {
 
   // Network & IP selection state
   const [selectedIp, setSelectedIp] = useState<string>(() => {
-    return localStorage.getItem('nearby_selected_ip') || ''
+    return localStorage.getItem('qik_selected_ip') || ''
   })
   const [hostnameUrl, setHostnameUrl] = useState<string>('')
   const [useHostnameQr, setUseHostnameQr] = useState<boolean>(() => {
-    return localStorage.getItem('nearby_use_hostname_qr') === 'true'
+    return localStorage.getItem('qik_use_hostname_qr') === 'true'
   })
   const [firewallStatus, setFirewallStatus] = useState<string>('')
   const [isFixingFirewall, setIsFixingFirewall] = useState<boolean>(false)
 
   // Dual-channel auto-print controls
   const [autoPrintWifi, setAutoPrintWifi] = useState<boolean>(() => {
-    return localStorage.getItem('nearby_autoprint_wifi') === 'true'
+    return localStorage.getItem('qik_autoprint_wifi') === 'true'
   })
   const [autoPrintWeb, setAutoPrintWeb] = useState<boolean>(() => {
-    return localStorage.getItem('nearby_autoprint_web') === 'true'
+    return localStorage.getItem('qik_autoprint_web') === 'true'
   })
   const [autoPrintCloud, setAutoPrintCloud] = useState<boolean>(() => {
-    return localStorage.getItem('nearby_autoprint_cloud') === 'true'
+    return localStorage.getItem('qik_autoprint_cloud') === 'true'
   })
 
   // Permanent SaaS Shop Setup
   const [shopId, setShopId] = useState<string>(() => {
-    const saved = localStorage.getItem('nearby_shop_unique_id')
-    if (saved === 'nootan_prints' && localStorage.getItem('nearby_shop_configured') !== 'true') return ''
+    const saved = localStorage.getItem('qik_shop_unique_id')
+    if (saved === 'nootan_prints' && localStorage.getItem('qik_shop_configured') !== 'true') return ''
     return saved || ''
   })
   const [shopName, setShopName] = useState<string>(() => {
-    const saved = localStorage.getItem('nearby_shop_name')
-    if (saved === 'Nootan Prints' && localStorage.getItem('nearby_shop_configured') !== 'true') return ''
+    const saved = localStorage.getItem('qik_shop_name')
+    if (saved === 'Nootan Prints' && localStorage.getItem('qik_shop_configured') !== 'true') return ''
     return saved || ''
   })
   const [ownerName, setOwnerName] = useState<string>(() => {
-    const saved = localStorage.getItem('nearby_owner_name')
-    if (saved === 'Nootan' && localStorage.getItem('nearby_shop_configured') !== 'true') return ''
+    const saved = localStorage.getItem('qik_owner_name')
+    if (saved === 'Nootan' && localStorage.getItem('qik_shop_configured') !== 'true') return ''
     return saved || ''
   })
   const [publicAppUrl, setPublicAppUrl] = useState<string>(() => {
-    const saved = localStorage.getItem('nearby_public_app_url')
+    const saved = localStorage.getItem('qik_public_app_url')
     const sanitized = sanitizePublicUrl(saved)
     if (saved !== sanitized) {
-      localStorage.setItem('nearby_public_app_url', sanitized)
+      localStorage.setItem('qik_public_app_url', sanitized)
     }
     return sanitized
   })
   const [isSavingShop, setIsSavingShop] = useState(false)
   const [shopSaveSuccess, setShopSaveSuccess] = useState(false)
   const [showShopModal, setShowShopModal] = useState<boolean>(() => {
-    const savedId = localStorage.getItem('nearby_shop_unique_id')
-    const savedName = localStorage.getItem('nearby_shop_name')
-    const isConfigured = localStorage.getItem('nearby_shop_configured') === 'true'
+    const savedId = localStorage.getItem('qik_shop_unique_id')
+    const savedName = localStorage.getItem('qik_shop_name')
+    const isConfigured = localStorage.getItem('qik_shop_configured') === 'true'
     return !savedId || !savedName || !isConfigured
   })
   const [isCloudConnected, setIsCloudConnected] = useState(true)
@@ -257,7 +257,7 @@ export default function App() {
 
   // Counter View Selection: 'both' | 'wifi' | 'cloud'
   const [counterTab, setCounterTab] = useState<'both' | 'wifi' | 'cloud'>(() => {
-    return (localStorage.getItem('nearby_counter_tab') as 'both' | 'wifi' | 'cloud') || 'cloud'
+    return (localStorage.getItem('qik_counter_tab') as 'both' | 'wifi' | 'cloud') || 'cloud'
   })
   const [modalQrTab, setModalQrTab] = useState<'wifi' | 'cloud'>('cloud')
 
@@ -286,16 +286,16 @@ export default function App() {
   const [needsShopSetup, setNeedsShopSetup] = useState(false)
   const [onboardingError, setOnboardingError] = useState('')
   const [deviceId] = useState<string>(() => {
-    const saved = localStorage.getItem('nearby_device_id')
+    const saved = localStorage.getItem('qik_device_id')
     if (saved) return saved
     const generated = `pc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
-    localStorage.setItem('nearby_device_id', generated)
+    localStorage.setItem('qik_device_id', generated)
     return generated
   })
   const [shopLocked, setShopLocked] = useState<boolean>(() => {
-    const savedId = localStorage.getItem('nearby_shop_unique_id')
-    const isConfigured = localStorage.getItem('nearby_shop_configured') === 'true'
-    return localStorage.getItem('nearby_shop_locked') === 'true' || Boolean(savedId && isConfigured)
+    const savedId = localStorage.getItem('qik_shop_unique_id')
+    const isConfigured = localStorage.getItem('qik_shop_configured') === 'true'
+    return localStorage.getItem('qik_shop_locked') === 'true' || Boolean(savedId && isConfigured)
   })
 
   // Settings modal & sub-tab
@@ -317,13 +317,13 @@ export default function App() {
 
   // Theme & jobs
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    return (localStorage.getItem('nearby_theme') as 'light' | 'dark') || 'dark'
+    return (localStorage.getItem('qik_theme') as 'light' | 'dark') || 'dark'
   })
   const [jobs, setJobs] = useState<PrintJob[]>([])
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('nearby_theme', theme)
+    localStorage.setItem('qik_theme', theme)
   }, [theme])
 
   // Dynamic environment detection (Tauri binary vs Web dev preview)
@@ -340,22 +340,22 @@ export default function App() {
 
   useEffect(() => {
     autoPrintWifiRef.current = autoPrintWifi
-    localStorage.setItem('nearby_autoprint_wifi', String(autoPrintWifi))
+    localStorage.setItem('qik_autoprint_wifi', String(autoPrintWifi))
   }, [autoPrintWifi])
 
   useEffect(() => {
     autoPrintWebRef.current = autoPrintWeb
-    localStorage.setItem('nearby_autoprint_web', String(autoPrintWeb))
+    localStorage.setItem('qik_autoprint_web', String(autoPrintWeb))
   }, [autoPrintWeb])
 
   useEffect(() => {
     autoPrintCloudRef.current = autoPrintCloud
-    localStorage.setItem('nearby_autoprint_cloud', String(autoPrintCloud))
+    localStorage.setItem('qik_autoprint_cloud', String(autoPrintCloud))
   }, [autoPrintCloud])
 
   useEffect(() => {
     selectedBwPrinterRef.current = selectedBwPrinter
-    localStorage.setItem('nearby_selected_bw_printer', selectedBwPrinter)
+    localStorage.setItem('qik_selected_bw_printer', selectedBwPrinter)
     if (selectedBwPrinter) {
       invoke('set_selected_printer', { printer: selectedBwPrinter }).catch(() => {})
     }
@@ -363,7 +363,7 @@ export default function App() {
 
   useEffect(() => {
     selectedColorPrinterRef.current = selectedColorPrinter
-    localStorage.setItem('nearby_selected_color_printer', selectedColorPrinter)
+    localStorage.setItem('qik_selected_color_printer', selectedColorPrinter)
   }, [selectedColorPrinter])
 
   // Resolve target printer based on job color mode
@@ -444,7 +444,7 @@ export default function App() {
           if (!selectedIp || !net.all_ips.includes(selectedIp)) {
             const best = net.ip || net.all_ips[0]
             setSelectedIp(best)
-            localStorage.setItem('nearby_selected_ip', best)
+            localStorage.setItem('qik_selected_ip', best)
           }
         }
       })
@@ -607,11 +607,11 @@ export default function App() {
           setShopLocked(true)
           setNeedsShopSetup(false)
           setShowShopModal(false)
-          localStorage.setItem('nearby_shop_unique_id', rec.shop_unique_id)
-          localStorage.setItem('nearby_shop_name', rec.shop_name || '')
-          localStorage.setItem('nearby_owner_name', rec.owner_name || '')
-          localStorage.setItem('nearby_shop_configured', 'true')
-          localStorage.setItem('nearby_shop_locked', 'true')
+          localStorage.setItem('qik_shop_unique_id', rec.shop_unique_id)
+          localStorage.setItem('qik_shop_name', rec.shop_name || '')
+          localStorage.setItem('qik_owner_name', rec.owner_name || '')
+          localStorage.setItem('qik_shop_configured', 'true')
+          localStorage.setItem('qik_shop_locked', 'true')
         } else {
           // New Google User: show First-Time Shop Setup screen
           setShopId('')
@@ -620,11 +620,11 @@ export default function App() {
           setShopLocked(false)
           setNeedsShopSetup(true)
           setShowShopModal(false)
-          localStorage.removeItem('nearby_shop_unique_id')
-          localStorage.removeItem('nearby_shop_name')
-          localStorage.removeItem('nearby_owner_name')
-          localStorage.removeItem('nearby_shop_configured')
-          localStorage.removeItem('nearby_shop_locked')
+          localStorage.removeItem('qik_shop_unique_id')
+          localStorage.removeItem('qik_shop_name')
+          localStorage.removeItem('qik_owner_name')
+          localStorage.removeItem('qik_shop_configured')
+          localStorage.removeItem('qik_shop_locked')
         }
       } catch {
         setNeedsShopSetup(true)
@@ -866,12 +866,12 @@ export default function App() {
 
       if (insertErr) throw insertErr
 
-      localStorage.setItem('nearby_shop_unique_id', cleanId)
-      localStorage.setItem('nearby_shop_name', trimmedShopName)
-      localStorage.setItem('nearby_owner_name', resolvedOwner)
-      localStorage.setItem('nearby_public_app_url', cleanUrl)
-      localStorage.setItem('nearby_shop_configured', 'true')
-      localStorage.setItem('nearby_shop_locked', 'true')
+      localStorage.setItem('qik_shop_unique_id', cleanId)
+      localStorage.setItem('qik_shop_name', trimmedShopName)
+      localStorage.setItem('qik_owner_name', resolvedOwner)
+      localStorage.setItem('qik_public_app_url', cleanUrl)
+      localStorage.setItem('qik_shop_configured', 'true')
+      localStorage.setItem('qik_shop_locked', 'true')
 
       setShopId(cleanId)
       setShopName(trimmedShopName)
@@ -895,11 +895,11 @@ export default function App() {
     setShopName('')
     setOwnerName('')
     setShopLocked(false)
-    localStorage.removeItem('nearby_shop_unique_id')
-    localStorage.removeItem('nearby_shop_name')
-    localStorage.removeItem('nearby_owner_name')
-    localStorage.removeItem('nearby_shop_configured')
-    localStorage.removeItem('nearby_shop_locked')
+    localStorage.removeItem('qik_shop_unique_id')
+    localStorage.removeItem('qik_shop_name')
+    localStorage.removeItem('qik_owner_name')
+    localStorage.removeItem('qik_shop_configured')
+    localStorage.removeItem('qik_shop_locked')
     setShowSettings(false)
   }
 
@@ -919,12 +919,12 @@ export default function App() {
     setIsSavingShop(true)
     setShopSaveSuccess(false)
     try {
-      localStorage.setItem('nearby_shop_unique_id', cleanId)
-      localStorage.setItem('nearby_shop_name', trimmedShopName)
-      localStorage.setItem('nearby_owner_name', ownerName.trim())
-      localStorage.setItem('nearby_public_app_url', cleanUrl)
-      localStorage.setItem('nearby_shop_configured', 'true')
-      localStorage.setItem('nearby_shop_locked', 'true')
+      localStorage.setItem('qik_shop_unique_id', cleanId)
+      localStorage.setItem('qik_shop_name', trimmedShopName)
+      localStorage.setItem('qik_owner_name', ownerName.trim())
+      localStorage.setItem('qik_public_app_url', cleanUrl)
+      localStorage.setItem('qik_shop_configured', 'true')
+      localStorage.setItem('qik_shop_locked', 'true')
       setShopId(cleanId)
       setShopName(trimmedShopName)
       setPublicAppUrl(cleanUrl)
@@ -1339,22 +1339,22 @@ export default function App() {
     setUpdateStatus('checking')
     setUpdateError('')
     try {
-      const res = await fetch('https://api.github.com/repos/imnootan/nearbyprint-web/releases/latest', {
+      const res = await fetch('https://api.github.com/repos/kumaranujsid/qikprint/releases/latest', {
         headers: { Accept: 'application/vnd.github+json' },
       })
       if (res.status === 404) {
         // No formal GitHub release published yet — check tags as fallback
-        const tagRes = await fetch('https://api.github.com/repos/imnootan/nearbyprint-web/tags')
+        const tagRes = await fetch('https://api.github.com/repos/kumaranujsid/qikprint/tags')
         if (!tagRes.ok) throw new Error('Could not check releases')
         const tags = (await tagRes.json()) as Array<{ name: string }>
         if (!tags || tags.length === 0) {
-          setLatestRelease({ tag: `v${APP_VERSION}`, url: 'https://github.com/imnootan/nearbyprint-web/releases' })
+          setLatestRelease({ tag: `v${APP_VERSION}`, url: 'https://github.com/kumaranujsid/qikprint/releases' })
           setUpdateStatus('up-to-date')
           return
         }
         const latestTag = tags[0].name
         const cleanLatest = latestTag.replace(/^v/i, '')
-        setLatestRelease({ tag: latestTag, url: 'https://github.com/imnootan/nearbyprint-web/releases' })
+        setLatestRelease({ tag: latestTag, url: 'https://github.com/kumaranujsid/qikprint/releases' })
         setUpdateStatus(cleanLatest !== APP_VERSION ? 'available' : 'up-to-date')
         return
       }
@@ -1362,7 +1362,7 @@ export default function App() {
       const data = await res.json()
       const tag = String(data.tag_name || `v${APP_VERSION}`)
       const cleanLatest = tag.replace(/^v/i, '')
-      const url = String(data.html_url || 'https://github.com/imnootan/nearbyprint-web/releases/latest')
+      const url = String(data.html_url || 'https://github.com/kumaranujsid/qikprint/releases/latest')
       setLatestRelease({ tag, url, name: data.name })
 
       const parseVer = (v: string) => v.split('.').map(n => parseInt(n, 10) || 0)
@@ -1450,7 +1450,7 @@ export default function App() {
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center">
         <LogoLoader
           size={160}
-          label="Loading NearbyPrint…"
+          label="Loading QikPrint…"
           labelClassName="text-xs font-semibold text-muted-foreground uppercase tracking-wider"
         />
       </div>
@@ -1462,10 +1462,10 @@ export default function App() {
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
         <div className="w-full max-w-sm bg-card border border-border rounded-2xl p-6 shadow-2xl flex flex-col gap-5 text-center">
           <div className="flex flex-col items-center gap-3">
-            <img src="/logo.png" alt="NearbyPrint Logo" className="w-16 h-16 rounded-2xl shadow-md object-contain bg-white p-1" />
+            <img src="/logo.png" alt="QikPrint Logo" className="w-16 h-16 rounded-2xl shadow-md object-contain bg-white p-1" />
             <div>
               <div className="flex items-center justify-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight">NearbyPrint</h1>
+                <h1 className="text-xl font-bold tracking-tight">QikPrint</h1>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-500 border border-indigo-500/30">
                   BETA
                 </span>
@@ -1597,10 +1597,10 @@ export default function App() {
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-3.5 border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <img src="/logo.png" alt="NearbyPrint" className="w-9 h-9 rounded-xl shadow-sm object-contain bg-white p-0.5" />
+          <img src="/logo.png" alt="QikPrint" className="w-9 h-9 rounded-xl shadow-sm object-contain bg-white p-0.5" />
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight">NearbyPrint</h1>
+              <h1 className="text-lg font-bold tracking-tight">QikPrint</h1>
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 border border-indigo-500/30 uppercase tracking-wider">
                 BETA
               </span>
@@ -1675,7 +1675,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setCounterTab('cloud')
-                localStorage.setItem('nearby_counter_tab', 'cloud')
+                localStorage.setItem('qik_counter_tab', 'cloud')
               }}
               className={`px-3.5 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${
                 counterTab !== 'wifi'
@@ -1690,7 +1690,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setCounterTab('wifi')
-                localStorage.setItem('nearby_counter_tab', 'wifi')
+                localStorage.setItem('qik_counter_tab', 'wifi')
               }}
               className={`px-3.5 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${
                 counterTab === 'wifi'
@@ -1742,7 +1742,7 @@ export default function App() {
               <div className="flex flex-col gap-2">
                 <HostOption
                   title="This PC (Share local printer over Wi-Fi / LAN)"
-                  subtitle={`Broadcasting as '${deviceName || 'NearbyPrint'}' at ${wirelessIppUrl}`}
+                  subtitle={`Broadcasting as '${deviceName || 'QikPrint'}' at ${wirelessIppUrl}`}
                   selected={!relayStatus.forwarding}
                   disabled={isSavingRelay}
                   onSelect={() => selectRelayHost('')}
@@ -2523,7 +2523,7 @@ export default function App() {
                         if (shopLocked) return
                         const val = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_')
                         setShopId(val)
-                        localStorage.setItem('nearby_shop_unique_id', val)
+                        localStorage.setItem('qik_shop_unique_id', val)
                       }}
                       className={`font-mono text-xs ${shopLocked ? 'opacity-70 cursor-not-allowed' : ''}`}
                       placeholder="e.g. kunal_print"
@@ -2542,7 +2542,7 @@ export default function App() {
                       onChange={e => {
                         const val = e.target.value
                         setShopName(val)
-                        localStorage.setItem('nearby_shop_name', val)
+                        localStorage.setItem('qik_shop_name', val)
                       }}
                       className="text-xs"
                     />
@@ -2645,7 +2645,7 @@ export default function App() {
                       value={activeIp}
                       onChange={e => {
                         setSelectedIp(e.target.value)
-                        localStorage.setItem('nearby_selected_ip', e.target.value)
+                        localStorage.setItem('qik_selected_ip', e.target.value)
                       }}
                       className="font-mono bg-background border border-border rounded-lg p-2 outline-none text-foreground cursor-pointer text-xs"
                     >
@@ -2768,7 +2768,7 @@ export default function App() {
             <div className="p-5 overflow-y-auto flex flex-col gap-4 text-xs">
               <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex flex-col gap-1.5">
                 <span className="font-bold text-sm text-indigo-500">
-                  NearbyPrint Support — Developed by {siteConfig.creator.name}
+                  QikPrint Support — Developed by {siteConfig.creator.name}
                 </span>
                 <p className="text-muted-foreground leading-relaxed">
                   Commercial SaaS Print Counter &amp; LAN Printer Bridge for Indian Print Shops &amp; CSC Centers.
@@ -2820,18 +2820,18 @@ export default function App() {
                 </a>
               </div>
 
-              {/* Support NearbyPrint — Scan to Pay + Live Supporters */}
+              {/* Support QikPrint — Scan to Pay + Live Supporters */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-4 rounded-xl bg-muted/40 border border-border flex flex-col items-center text-center gap-2.5">
                   <span className="text-xs font-bold text-foreground">
-                    Support NearbyPrint — Scan to Pay
+                    Support QikPrint — Scan to Pay
                   </span>
                   <div className="p-2 rounded-2xl bg-gradient-to-br from-indigo-500/15 via-white to-purple-500/15 border border-border shadow-md">
                     <div className="p-2 bg-white rounded-xl shadow-sm">
                       {!qrImgError ? (
                         <img
                           src={siteConfig.support.qrImagePath}
-                          alt="Support NearbyPrint UPI QR"
+                          alt="Support QikPrint UPI QR"
                           onError={() => setQrImgError(true)}
                           className="w-36 max-h-48 object-contain rounded-lg mx-auto"
                         />
@@ -2954,7 +2954,7 @@ export default function App() {
                 <h3 className="font-bold text-foreground text-xs uppercase tracking-wider">Quick Troubleshooting Guide</h3>
                 <div className="p-3 rounded-xl bg-muted/30 border border-border flex flex-col gap-2 leading-relaxed text-muted-foreground">
                   <div>
-                    <strong className="text-foreground">1. Customer sees &ldquo;Counter Offline&rdquo;:</strong> Keep this NearbyPrint Desktop app open on your shop PC. It sends a live heartbeat every 30 seconds.
+                    <strong className="text-foreground">1. Customer sees &ldquo;Counter Offline&rdquo;:</strong> Keep this QikPrint Desktop app open on your shop PC. It sends a live heartbeat every 30 seconds.
                   </div>
                   <div>
                     <strong className="text-foreground">2. Printer not printing:</strong> Check <em>Dual Printer Assignment</em> and make sure your physical printer (HP LaserJet / Epson / Canon) is selected instead of Microsoft Print to PDF.
@@ -3007,7 +3007,7 @@ export default function App() {
         </div>
 
         <div style={{ fontSize: '32px', fontWeight: 900, color: '#1e1b4b', margin: '0 0 4px', letterSpacing: '-0.5px' }}>
-          NearbyPrint
+          QikPrint
         </div>
 
         <div
@@ -3018,7 +3018,7 @@ export default function App() {
             marginBottom: '22px',
           }}
         >
-          {shopName || 'NearbyPrint Counter'}
+          {shopName || 'QikPrint Counter'}
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'center', margin: '20px 0' }}>
