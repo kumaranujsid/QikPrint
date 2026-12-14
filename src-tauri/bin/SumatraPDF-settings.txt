@@ -111,7 +111,7 @@ WindowState = 1
 WindowPos = 566 0 788 1020
 FileStates [
 	[
-		FilePath = C:\Users\Nootan\Downloads\WhatsApp Image 2026-10-27 at 15.17.19.jpeg
+		FilePath = C:\Users\Public\Downloads\WhatsApp Image 2026-10-27 at 15.17.19.jpeg
 		Favorites [
 		]
 		IsPinned = false
@@ -135,7 +135,7 @@ SessionData [
 	[
 		TabStates [
 			[
-				FilePath = C:\Users\Nootan\Downloads\WhatsApp Image 2026-10-27 at 15.17.19.jpeg
+				FilePath = C:\Users\Public\Downloads\WhatsApp Image 2026-10-27 at 15.17.19.jpeg
 				DisplayMode = single page
 				PageNo = 1
 				Zoom = 85.6598

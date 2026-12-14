@@ -53,7 +53,7 @@ export function isShopLive(lastActiveAt?: string | null): boolean {
 }
 
 /**
- * Extracts the storage relative path (e.g. "nootan_prints/171234_doc.pdf")
+ * Extracts the storage relative path (e.g. "demo_shop/171234_doc.pdf")
  * from a Supabase public storage URL.
  */
 export function getStoragePathFromUrl(fileUrl: string): string {

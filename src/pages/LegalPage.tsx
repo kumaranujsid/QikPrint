@@ -119,7 +119,7 @@ export default function LegalPage({ type }: LegalPageProps) {
 
             <div className="mt-8 space-y-6 text-sm leading-relaxed text-[#424245]">
               <p>
-                <strong>QikPrint</strong> was created by <strong>{siteConfig.creator.name}</strong> to solve a
+                <strong>QikPrint</strong> is run by <strong>{siteConfig.creator.name}</strong> to solve a
                 daily headache at local photocopy shops, cyber cafes, and college print counters: customers having to
                 save the shopkeeper&apos;s phone number on WhatsApp, share Wi-Fi passwords, or plug in untrusted USB
                 drives just to print a two-page PDF or an Aadhaar card.

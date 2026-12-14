@@ -1556,7 +1556,7 @@ export default function App() {
                   setShopId(val.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, ''))
                 }
               }}
-              placeholder="e.g. Nootan Digital Studio"
+              placeholder="e.g. Sharma Digital Studio"
               className="text-xs h-10"
             />
           </div>
@@ -1570,7 +1570,7 @@ export default function App() {
               required
               value={shopId}
               onChange={e => setShopId(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'))}
-              placeholder="e.g. nootan_prints"
+              placeholder="e.g. sharma_prints"
               className="font-mono text-xs h-10"
             />
             <span className="text-[11px] text-muted-foreground">
@@ -2768,7 +2768,7 @@ export default function App() {
             <div className="p-5 overflow-y-auto flex flex-col gap-4 text-xs">
               <div className="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex flex-col gap-1.5">
                 <span className="font-bold text-sm text-indigo-500">
-                  QikPrint Support — Developed by {siteConfig.creator.name}
+                  QikPrint Support — Maintained by {siteConfig.creator.name}
                 </span>
                 <p className="text-muted-foreground leading-relaxed">
                   Commercial SaaS Print Counter &amp; LAN Printer Bridge for Indian Print Shops &amp; CSC Centers.

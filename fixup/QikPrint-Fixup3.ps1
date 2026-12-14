@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # QikPrint fixup, part 3 - remove the port that still names the old address.
-#   `QikPrint - Nootan` now runs on loopback, so nothing points at
+#   `QikPrint - Shop` now runs on loopback, so nothing points at
 #   http://192.168.1.6:8631/ipp/print any more. Remove-PrinterPort refuses it
 #   (it belongs to the Internet Print Provider rather than a port monitor), so
 #   the provider's own registry record is removed with the spooler stopped.
@@ -35,7 +35,7 @@ if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 $Stale = 'http://192.168.1.6:8631/ipp/print'
 $Loopback = 'http://127.0.0.1:8631/ipp/print'
-$Queue = 'QikPrint - Nootan'
+$Queue = 'QikPrint - Shop'
 
 # 0. Never remove something a queue still points at.
 $Users = @(Get-Printer | Where-Object { $_.PortName -eq $Stale })

@@ -161,7 +161,7 @@ export const SiteLayout: React.FC<SiteLayoutProps> = ({ children, activePath = '
               © {new Date().getFullYear()} {siteConfig.brandName} ({siteConfig.domain.replace('https://', '')}). All rights reserved.
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              <span>Built by <strong className="font-medium text-[#1d1d1f]">{siteConfig.creator.name}</strong></span>
+              <span>Run by <strong className="font-medium text-[#1d1d1f]">{siteConfig.creator.name}</strong></span>
               <a href={siteConfig.creator.githubUrl} target="_blank" rel="noreferrer" className="hover:text-[#1d1d1f]">
                 GitHub
               </a>

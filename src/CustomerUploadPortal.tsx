@@ -245,7 +245,7 @@ export default function CustomerUploadPortal() {
   }
 
   // Shop Context from URL
-  const [shopId, setShopId] = useState<string>('nootan_prints')
+  const [shopId, setShopId] = useState<string>('demo_shop')
   const [shopDetails, setShopDetails] = useState<ShopRecord | null>(null)
   const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true)
   const [isShopOnline, setIsShopOnline] = useState<boolean>(true)
@@ -280,7 +280,7 @@ export default function CustomerUploadPortal() {
     }
 
     if (!resolved) {
-      resolved = localStorage.getItem('qik_last_visited_shop') || 'nootan_prints'
+      resolved = localStorage.getItem('qik_last_visited_shop') || 'demo_shop'
     }
     setShopId(resolved)
     localStorage.setItem('qik_last_visited_shop', resolved)

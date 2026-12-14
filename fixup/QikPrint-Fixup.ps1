@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # QikPrint - one-shot Windows fixup
-#   1. point `QikPrint - Nootan` at 127.0.0.1 (its port still names an old
+#   1. point `QikPrint - Shop` at 127.0.0.1 (its port still names an old
 #      address, and a connect that fails after 38s stalls every printer query)
 #   2. remove the foreign `QikPrint - Yogeshwar` queue (stuck in Error)
 #   3. clear the "Use Printer Offline" flag on `HP LaserJet (Shop)`
@@ -38,7 +38,7 @@ if (-not $Principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 $Driver = 'Microsoft IPP Class Driver'
-$Queue  = 'QikPrint - Nootan'
+$Queue  = 'QikPrint - Shop'
 $Url    = 'http://127.0.0.1:8631/ipp/print'
 $Target = 'HP LaserJet (Shop)'
 

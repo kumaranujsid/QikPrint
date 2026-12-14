@@ -5634,7 +5634,7 @@ trailer<</Root 1 0 R>>\n\
             // leaves a cached Windows queue pointing at a device that no
             // longer identifies itself the same way.
             printer_uuid: "0f65213b-14fd-4588-86a9-b23f054bb73e".into(),
-            printer_name: "QikPrint - Nootan".into(),
+            printer_name: "QikPrint - Shop".into(),
             relay_host: Arc::new(Mutex::new(String::new())),
             selected_printer: Arc::new(Mutex::new(String::new())),
             relay_warning: Arc::new(Mutex::new(String::new())),
@@ -6920,8 +6920,8 @@ trailer<</Root 1 0 R>>\n\
     #[test]
     fn only_queues_that_feed_back_into_us_are_recognized_as_ours() {
         // `Add to Windows` names the queue after the device...
-        assert!(is_our_own_queue("QikPrint - Nootan", "QikPrint - Nootan"));
-        assert!(is_our_own_queue("QIKPRINT - NOOTAN", "QikPrint - Nootan"));
+        assert!(is_our_own_queue("QikPrint - Shop", "QikPrint - Shop"));
+        assert!(is_our_own_queue("QIKPRINT - SHOP", "QikPrint - Shop"));
         // ...the relay client's virtual printer is fixed...
         assert!(is_our_own_queue(VIRTUAL_PRINTER_NAME, "Something else"));
         // ...and a device renamed after the queue was installed still leaves
@@ -6929,11 +6929,11 @@ trailer<</Root 1 0 R>>\n\
         assert!(is_our_own_queue("QikPrint - Office", "Office Printer"));
 
         // Everything a real printer can be called passes through untouched.
-        assert!(!is_our_own_queue("HP LaserJet (Shop)", "QikPrint - Nootan"));
-        assert!(!is_our_own_queue("EPSON L3210 Series", "QikPrint - Nootan"));
-        assert!(!is_our_own_queue("Microsoft Print to PDF", "QikPrint - Nootan"));
-        assert!(!is_our_own_queue("", "QikPrint - Nootan"));
-        assert!(!is_our_own_queue("   ", "QikPrint - Nootan"));
+        assert!(!is_our_own_queue("HP LaserJet (Shop)", "QikPrint - Shop"));
+        assert!(!is_our_own_queue("EPSON L3210 Series", "QikPrint - Shop"));
+        assert!(!is_our_own_queue("Microsoft Print to PDF", "QikPrint - Shop"));
+        assert!(!is_our_own_queue("", "QikPrint - Shop"));
+        assert!(!is_our_own_queue("   ", "QikPrint - Shop"));
     }
 
     /// A job whose printer PC never answered is printed here instead - but only
