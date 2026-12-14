@@ -44,8 +44,8 @@ export function navigateTo(path: string) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-// Set VITE_ADMIN_EMAILS, and add the same address to the app_admins table
-const DEFAULT_ADMIN_EMAILS: string[] = []
+// Override with VITE_ADMIN_EMAILS; each address must also be in the app_admins table
+const DEFAULT_ADMIN_EMAILS: string[] = ['kumaranujsid@gmail.com']
 
 function parseAdminEmails(): string[] {
   const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
