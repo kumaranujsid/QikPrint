@@ -3308,6 +3308,7 @@ fn ipp_router(ipp_state: IppState) -> Router {
         .route("/", get(ipp_get).post(ipp_post))
         .route("/portal", get(portal_get))
         .route("/upload", get(portal_get))
+        .route("/pdf-lib.js", get(pdf_lib_get))
         .route("/api/web-print", post(web_print_post))
         .route("/ipp/print", get(ipp_get).post(ipp_post))
         // The relay receiver. Registered before the fallback so an unmatched
@@ -3456,6 +3457,17 @@ async fn portal_get() -> Response {
         .status(200)
         .header("Content-Type", "text/html; charset=utf-8")
         .body(Body::from(PORTAL_HTML))
+        .unwrap()
+}
+
+/// pdf-lib (MIT), served locally because shop Wi-Fi clients may have no internet.
+const PDF_LIB_JS: &str = include_str!("vendor/pdf-lib.min.js");
+
+async fn pdf_lib_get() -> Response {
+    Response::builder()
+        .status(200)
+        .header("Content-Type", "text/javascript; charset=utf-8")
+        .body(Body::from(PDF_LIB_JS))
         .unwrap()
 }
 

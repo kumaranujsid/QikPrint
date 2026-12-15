@@ -1,3 +1,4 @@
+import { countPdfPages, extractPdfPages, formatPages, parsePageRange } from './pdfPages'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase, ShopRecord, isShopLive } from './supabaseClient'
 import { Point2D, detectCardCorners, warpPerspectiveTransform } from './lib/cardDetector'
@@ -75,6 +76,13 @@ const I18N = {
     alertEnterName: 'Please enter your name.',
     alertUploadCard: 'Please upload at least one side of your Aadhaar or PAN card.',
     alertSelectDoc: 'Please select a document or image to print.',
+    pagesLabel: 'Pages to Print',
+    pagesAll: 'All pages',
+    pagesSelected: 'Selected pages',
+    pagesPlaceholder: 'e.g. 1-3, 5',
+    pagesCount: 'pages in this PDF',
+    pagesInvalid: 'Enter valid page numbers, for example 1-3, 5',
+    pagesLocked: 'This PDF is locked or unreadable, so all pages will be sent.',
     alertUploadFail: 'Print upload failed. Please try again.',
   },
   hi: {
@@ -145,6 +153,13 @@ const I18N = {
     alertEnterName: 'कृपया अपना नाम दर्ज करें।',
     alertUploadCard: 'कृपया आधार या पैन कार्ड का कम से कम एक भाग अपलोड करें।',
     alertSelectDoc: 'कृपया प्रिंट करने के लिए कोई दस्तावेज़ या फ़ोटो चुनें।',
+    pagesLabel: 'कौन से पेज प्रिंट करें',
+    pagesAll: 'सभी पेज',
+    pagesSelected: 'चुने हुए पेज',
+    pagesPlaceholder: 'जैसे 1-3, 5',
+    pagesCount: 'पेज इस PDF में हैं',
+    pagesInvalid: 'सही पेज नंबर लिखें, जैसे 1-3, 5',
+    pagesLocked: 'यह PDF लॉक या खराब है, इसलिए सभी पेज भेजे जाएँगे।',
     alertUploadFail: 'प्रिंट अपलोड विफल रहा। कृपया पुनः प्रयास करें।',
   }
 }
@@ -343,6 +358,24 @@ export default function CustomerUploadPortal() {
   // Document mode state
   const [selectedDocFile, setSelectedDocFile] = useState<File | null>(null)
   const [docImageObj, setDocImageObj] = useState<HTMLImageElement | null>(null)
+
+  // PDF page selection: null = counting, 0 = locked or unreadable
+  const [pdfPageCount, setPdfPageCount] = useState<number | null>(null)
+  const [onlySomePages, setOnlySomePages] = useState(false)
+  const [pageInput, setPageInput] = useState('')
+  const isPdfDoc = !!selectedDocFile && /\.pdf$/i.test(selectedDocFile.name)
+
+  useEffect(() => {
+    setPdfPageCount(null)
+    setOnlySomePages(false)
+    setPageInput('')
+    if (!selectedDocFile || !/\.pdf$/i.test(selectedDocFile.name)) return
+    let stale = false
+    countPdfPages(selectedDocFile)
+      .then(n => { if (!stale) setPdfPageCount(n) })
+      .catch(() => { if (!stale) setPdfPageCount(0) })
+    return () => { stale = true }
+  }, [selectedDocFile])
   const [docProcessed, setDocProcessed] = useState<HTMLImageElement | null>(null)
   const [docPreviewUrl, setDocPreviewUrl] = useState<string>('')
 
@@ -1196,6 +1229,7 @@ export default function CustomerUploadPortal() {
     let payloadBlob: Blob | File
     let fileName: string
     const isCard = mode === 'card'
+    let pageNote = ''
 
     if (isCard) {
       if (!frontOriginal && !backOriginal) {
@@ -1211,9 +1245,24 @@ export default function CustomerUploadPortal() {
         alert(t.alertSelectDoc)
         return
       }
+      const chosenPages = isPdfDoc && onlySomePages ? parsePageRange(pageInput, pdfPageCount ?? 0) : null
+      if (isPdfDoc && onlySomePages && !chosenPages) {
+        alert(t.pagesInvalid)
+        return
+      }
       setIsSubmitting(true)
       setSubmitProgress(20)
-      if (docImageObj) {
+      if (chosenPages) {
+        try {
+          payloadBlob = await extractPdfPages(selectedDocFile, chosenPages)
+        } catch (err) {
+          alert(`${t.alertUploadFail} (${err instanceof Error ? err.message : String(err)})`)
+          setIsSubmitting(false)
+          return
+        }
+        fileName = selectedDocFile.name
+        pageNote = ` · Pages ${formatPages(chosenPages)}`
+      } else if (docImageObj) {
         payloadBlob = await generateHighResDocBlob()
         const baseName = selectedDocFile.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_')
         fileName = `${baseName}_${paperSize}.jpg`
@@ -1277,7 +1326,7 @@ export default function CustomerUploadPortal() {
       setSubmitProgress(90)
 
       // 3. Format customer name with metadata for desktop queue
-      const printDetailsStr = `${copies} ${copies > 1 ? 'Copies' : 'Copy'} · ${colorMode === 'bw' ? 'B&W' : 'Color'} · ${paperSize} (${orientation})${isCard ? ' · CR80 ' + cardLayout : ' · ' + (docSides === 'single' ? '1-Sided' : 'Duplex')}`
+      const printDetailsStr = `${copies} ${copies > 1 ? 'Copies' : 'Copy'} · ${colorMode === 'bw' ? 'B&W' : 'Color'} · ${paperSize} (${orientation})${isCard ? ' · CR80 ' + cardLayout : ' · ' + (docSides === 'single' ? '1-Sided' : 'Duplex')}${pageNote}`
       const formattedCustomer = `${trimmedName} [${printDetailsStr}]`
 
       // 4. Insert row into print_jobs table (with client_session_id for anti-spam rate limiting)
@@ -1804,6 +1853,53 @@ export default function CustomerUploadPortal() {
                     </button>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* PDF page selection */}
+            {mode !== 'card' && isPdfDoc && pdfPageCount !== null && pdfPageCount !== 1 && (
+              <div className="bg-[#090d16] border border-[#1e293b] rounded-xl p-3 mb-4">
+                {pdfPageCount === 0 ? (
+                  <div className="text-xs text-amber-400">{t.pagesLocked}</div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between text-xs font-semibold mb-2">
+                      <span className="text-slate-300">{t.pagesLabel}</span>
+                      <span className="text-blue-400">{pdfPageCount} {t.pagesCount}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[false, true].map(some => (
+                        <button
+                          key={String(some)}
+                          type="button"
+                          onClick={() => setOnlySomePages(some)}
+                          className={`py-2 rounded-lg border text-xs font-semibold ${
+                            onlySomePages === some
+                              ? 'border-blue-500 bg-blue-500/10 text-blue-400'
+                              : 'border-[#1e293b] bg-[#131b2e] text-slate-400'
+                          }`}
+                        >
+                          {some ? t.pagesSelected : t.pagesAll}
+                        </button>
+                      ))}
+                    </div>
+                    {onlySomePages && (
+                      <>
+                        <input
+                          type="text"
+                          value={pageInput}
+                          onChange={e => setPageInput(e.target.value)}
+                          placeholder={t.pagesPlaceholder}
+                          aria-label={t.pagesLabel}
+                          className="mt-2 w-full h-10 px-3 bg-[#131b2e] border border-[#1e293b] rounded-lg text-sm text-white outline-none focus:border-blue-500"
+                        />
+                        {pageInput && !parsePageRange(pageInput, pdfPageCount) && (
+                          <div className="mt-1 text-[11px] text-amber-400">{t.pagesInvalid}</div>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
               </div>
             )}
 
