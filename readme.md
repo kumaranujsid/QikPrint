@@ -1,0 +1,111 @@
+# NearbyPrint
+
+> A smart, location-aware printing platform connecting users with nearby print shops for fast, hassle-free document and photo printing.
+
+<!-- Optional: Add badges here -->
+<!-- [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) -->
+
+## Overview
+
+**NearbyPrint** streamlines the local printing experience by helping users discover nearby print shops, check availability and pricing/services, upload or queue print jobs, and pick up prints without waiting in long lines or emailing files on the spot.
+
+## Key Features
+
+- **Nearby Print Shop Discovery:** Find local print shops based on location, distance, and available services (B&W, color, bulk printing, binding, photo prints, etc.).
+- **Print Job Preparation:** Upload documents and configure print preferences (page range, copies, color mode, paper size, double-sided) ahead of time.
+- **Order Tracking & Status Updates:** Track print jobs from submission to ready-for-pickup.
+- **Shop Management (if applicable):** Manage incoming print queues, pricing, operating hours, and order fulfillment.
+
+## Tech Stack
+
+Update the sections below to match your repository's actual stack:
+
+- **Frontend:** <!-- e.g., React, Next.js, TypeScript, Tailwind CSS -->
+- **Backend / API:** <!-- e.g., Node.js, Express, NestJS, Python/FastAPI -->
+- **Database & Storage:** <!-- e.g., PostgreSQL, MongoDB, Supabase, Firebase, S3 -->
+- **Maps & Location:** <!-- e.g., Google Maps API, Mapbox, Geolocation API -->
+- **Authentication:** <!-- e.g., JWT, OAuth, Clerk, Auth0 -->
+
+## Project Structure
+
+```text
+nearbyprint/
+├── client/          # Frontend application (if applicable)
+├── server/          # Backend API & services (if applicable)
+├── shared/          # Shared types, schemas, or utilities (if applicable)
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- [Node.js](https://nodejs.org/) (v18+ recommended)
+- Package manager (`npm`, `pnpm`, or `yarn`)
+- <!-- Add other prerequisites like Docker, PostgreSQL, or API keys -->
+
+### Installation
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone https://github.com/kumaranujsid/nearbyprint.git
+   cd nearbyprint
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   # Root or specific workspaces
+   npm install
+   ```
+
+3. **Configure environment variables:**
+
+   Create a `.env` file (or `.env.local`) in the appropriate directory and add required keys:
+
+   ```env
+   PORT=3000
+   DATABASE_URL=your_database_url
+   MAPS_API_KEY=your_maps_api_key
+   ```
+
+4. **Run the application:**
+
+   ```bash
+   npm run dev
+   ```
+
+## Usage
+
+1. Open the app and allow location access (or search for a location).
+2. Browse nearby print shops and compare services or pricing.
+3. Upload your file(s), configure print settings, and submit your print order.
+4. Head to the shop once your order is marked ready.
+
+## Roadmap
+
+- [ ] Real-time shop queue & estimated wait times
+- [ ] Online payment & instant pickup codes
+- [ ] Ratings and reviews for local print shops
+- [ ] Mobile app support
+
+## Contributing
+
+Contributions are welcome! If you'd like to improve **NearbyPrint**:
+
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/amazing-feature`).
+3. Commit your changes (`git commit -m "Add amazing feature"`).
+4. Push to the branch (`git push origin feature/amazing-feature`).
+5. Open a Pull Request.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE) — update this if you use a different license.
+
+## Author
+
+**Anuj Kumar** — [@kumaranujsid](https://github.com/kumaranujsid)
