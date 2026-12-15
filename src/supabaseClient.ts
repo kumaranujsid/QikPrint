@@ -23,6 +23,11 @@ export type ShopRecord = {
   owner_name: string
   last_active_at?: string | null
   created_at?: string
+  price_bw?: number
+  price_color?: number
+  payment_mode?: 'none' | 'upi' | 'razorpay'
+  upi_id?: string | null
+  razorpay_key_id?: string | null
 }
 
 export type CloudPrintJob = {
@@ -30,8 +35,16 @@ export type CloudPrintJob = {
   shop_unique_id: string
   customer_name: string
   file_url: string
-  status: 'pending' | 'printed' | 'rejected' | 'processing'
+  status: 'pending' | 'printed' | 'rejected' | 'processing' | 'expired'
   client_session_id?: string | null
+  pages?: number | null
+  copies?: number | null
+  is_color?: boolean | null
+  total_amount?: number | null
+  payment_mode?: 'none' | 'upi' | 'razorpay' | null
+  payment_status?: 'counter' | 'unpaid' | 'claimed' | 'paid' | null
+  payment_ref?: string | null
+  token_no?: number | null
   created_at?: string
 }
 

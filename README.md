@@ -113,3 +113,10 @@ This project is licensed under the [MIT License](LICENSE) — update this if you
 - Each customer phone can have 3 jobs waiting and each shop 100; a shop folder holds at most 300 files. Files must be PDF, JPG, PNG or WebP, up to 10 MB.
 - Files and jobs still waiting after 24 hours are removed (job status `expired`) by the `cleanup-temp-docs` Edge Function, scheduled hourly (`supabase/cleanup-schedule.sql`).
 - Single or double-sided printing chosen by the customer is applied when printing.
+
+## Prices, payments and order tracking
+
+- Each shop sets its own black-and-white and colour price per page (Settings → Prices & Payments). Customers see the total before sending.
+- Payment can be pay-at-counter, the shop's own UPI ID (customer pays, shop taps "Confirm payment received"), or Razorpay on the shop's own account (auto-confirmed). The Razorpay key secret is stored in a table no browser can read and is used only by the `create-razorpay-order` and `verify-razorpay-payment` edge functions.
+- The server calculates the total, so a customer cannot change the price. Customers get a token number and a live queue position.
+- Auto-print only prints paid orders. Unpaid orders wait until payment arrives.

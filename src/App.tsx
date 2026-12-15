@@ -17,6 +17,8 @@ import { Input } from '@/components/ui/input'
 import { invoke } from '@tauri-apps/api/core'
 import { listen, UnlistenFn } from '@tauri-apps/api/event'
 import { openPath, openUrl } from '@tauri-apps/plugin-opener'
+import { countPdfPages } from './pdfPages'
+import ShopPaymentSettings from './components/ShopPaymentSettings'
 import { supabase, ShopRecord, CloudPrintJob, SupporterRecord, deleteTempDoc, downloadTempDoc, getTempDocSignedUrl, SUPABASE_URL } from './supabaseClient'
 import { siteConfig } from './config/siteConfig'
 import { LogoLoader } from './components/LogoLoader'
@@ -42,6 +44,10 @@ type PrintJob = {
   is_card?: boolean
   cloud_job_id?: string
   created_at?: string
+  token_no?: number | null
+  total_amount?: number | null
+  payment_status?: string | null
+  payment_mode?: string | null
 }
 
 type PrinterInfo = {
@@ -229,6 +235,7 @@ export default function App() {
     if (saved === 'Nootan Prints' && localStorage.getItem('qik_shop_configured') !== 'true') return ''
     return saved || ''
   })
+  const [shopRecord, setShopRecord] = useState<ShopRecord | null>(null)
   const [ownerName, setOwnerName] = useState<string>(() => {
     const saved = localStorage.getItem('qik_owner_name')
     if (saved === 'Nootan' && localStorage.getItem('qik_shop_configured') !== 'true') return ''
@@ -300,7 +307,7 @@ export default function App() {
 
   // Settings modal & sub-tab
   const [showSettings, setShowSettings] = useState(false)
-  const [settingsTab, setSettingsTab] = useState<'cloud' | 'network' | 'printers' | 'firewall' | 'relay'>('cloud')
+  const [settingsTab, setSettingsTab] = useState<'cloud' | 'network' | 'printers' | 'firewall' | 'relay' | 'pay'>('cloud')
   const [deviceName, setDeviceName] = useState<string>('')
   const [isSavingName, setIsSavingName] = useState(false)
 
@@ -334,6 +341,7 @@ export default function App() {
   const autoPrintWifiRef = useRef(autoPrintWifi)
   const autoPrintWebRef = useRef(autoPrintWeb)
   const autoPrintCloudRef = useRef(autoPrintCloud)
+  const awaitingPayRef = useRef<Set<string>>(new Set())
   const selectedBwPrinterRef = useRef(selectedBwPrinter)
   const selectedColorPrinterRef = useRef(selectedColorPrinter)
   const inFlight = useRef<Set<number | string>>(new Set())
@@ -492,10 +500,14 @@ export default function App() {
               name: decodeURIComponent(fileName),
               device: `Cloud: ${customerName}`,
               user: customerName,
-              pages: 1,
+              pages: Number(cj.pages) > 0 ? Number(cj.pages) : 1,
               bytes: 0,
               format: 'pdf',
               status: 'pending' as JobStatus,
+              token_no: cj.token_no ?? null,
+              total_amount: cj.total_amount ?? null,
+              payment_status: cj.payment_status ?? null,
+              payment_mode: cj.payment_mode ?? null,
               message: `Cloud Order from ${customerName}`,
               printer: '',
               file_url: fileUrl,
@@ -520,12 +532,21 @@ export default function App() {
               playDoorbellChime()
             }
 
+            // Auto-print only jobs that are paid (or pay at the counter). Unpaid ones wait
+            // and are printed as soon as their payment arrives.
+            const payable = (j: PrintJob) => j.payment_status === 'paid' || j.payment_status === 'counter' || !j.payment_status
             if (autoPrintCloudRef.current) {
-              newJobs.forEach(job => {
+              const eligible = [
+                ...newJobs.filter(payable),
+                ...activePendingCloud.filter(j => awaitingPayRef.current.has(j.cloud_job_id as string) && payable(j)),
+              ]
+              eligible.forEach(job => {
+                awaitingPayRef.current.delete(job.cloud_job_id as string)
                 if (!inFlight.current.has(job.id)) {
-                  handleAcceptCloudJob(job)
+                  handleAcceptCloudJob(job, true)
                 }
               })
+              newJobs.filter(j => !payable(j)).forEach(j => awaitingPayRef.current.add(j.cloud_job_id as string))
             }
 
             return [...activePendingCloud, ...localProcessedCloudJobs, ...wifiJobs]
@@ -566,6 +587,7 @@ export default function App() {
                     ...j,
                     status: updated.status === 'printed' ? 'completed' : updated.status === 'rejected' ? 'canceled' : (updated.status as JobStatus),
                     message: `Status updated to ${updated.status}`,
+                    payment_status: updated.payment_status ?? j.payment_status,
                   }
                 }
                 return j
@@ -601,6 +623,7 @@ export default function App() {
 
         if (userShop && (userShop as ShopRecord).shop_unique_id) {
           const rec = userShop as ShopRecord
+          setShopRecord(rec)
           setShopId(rec.shop_unique_id)
           setShopName(rec.shop_name || '')
           setOwnerName(rec.owner_name || '')
@@ -1242,8 +1265,12 @@ export default function App() {
   }
 
   // Accept and print a Cloud job (Download -> Print -> Update Supabase -> Delete from temp_docs)
-  const handleAcceptCloudJob = async (job: PrintJob) => {
+  const handleAcceptCloudJob = async (job: PrintJob, auto = false) => {
     if (!job.file_url) return
+    if (!auto && (job.payment_status === 'unpaid' || job.payment_status === 'claimed')) {
+      const what = job.payment_status === 'claimed' ? 'The customer says they paid, but you have not confirmed it.' : 'This order is NOT paid yet.'
+      if (!window.confirm(`${what} Print anyway?`)) return
+    }
     const targetPrinter = getJobPrinter(job.color_mode)
     if (!targetPrinter) {
       alert('Please select a printer in Dual Printer Assignment first.')
@@ -1263,6 +1290,21 @@ export default function App() {
       const blob = await downloadTempDoc(job.file_url)
       const arrayBuffer = await blob.arrayBuffer()
       const bytes = Array.from(new Uint8Array(arrayBuffer))
+
+      // Make sure the customer was charged for what is really in the file
+      if (job.name.toLowerCase().endsWith('.pdf') && job.pages) {
+        try {
+          const real = await countPdfPages(blob)
+          if (real !== job.pages) {
+            const msg = `Token #${job.token_no ?? ''}: the customer was charged for ${job.pages} page(s) but the file has ${real}.`
+            if (auto || !window.confirm(`${msg} Print anyway?`)) {
+              setJobs(prev => prev.map(j => (j.id === job.id ? { ...j, status: 'pending', message: msg } : j)))
+              inFlight.current.delete(job.id)
+              return
+            }
+          }
+        } catch { /* locked PDF: cannot count, print as declared */ }
+      }
 
       // 2. Submit to local print queue
       const isPdf = job.name.toLowerCase().endsWith('.pdf') || (job.file_url && job.file_url.toLowerCase().includes('.pdf'))
@@ -2166,6 +2208,24 @@ export default function App() {
                               </span>
                             )}
 
+                            {job.token_no != null && (
+                              <span className="text-[11px] font-bold bg-foreground text-background px-2 py-0.5 rounded-full">#{job.token_no}</span>
+                            )}
+                            {job.channel === 'cloud' && job.payment_status && job.payment_status !== 'counter' && (
+                              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                                job.payment_status === 'paid' ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/30'
+                                : job.payment_status === 'claimed' ? 'text-amber-600 bg-amber-500/10 border-amber-500/30'
+                                : 'text-red-600 bg-red-500/10 border-red-500/30'}`}>
+                                {job.payment_status === 'paid' ? '✓ Paid' : job.payment_status === 'claimed' ? 'Says paid, confirm' : 'Unpaid'}
+                                {job.total_amount ? ` ₹${Number(job.total_amount).toFixed(2)}` : ''}
+                              </span>
+                            )}
+                            {job.channel === 'cloud' && job.payment_status === 'counter' && !!job.total_amount && (
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-slate-600 bg-slate-500/10 border-slate-500/30">
+                                Collect ₹{Number(job.total_amount).toFixed(2)}
+                              </span>
+                            )}
+
                             {job.is_card && (
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
                                 🪪 ID Card CR80
@@ -2253,6 +2313,21 @@ export default function App() {
                         >
                           <X className="w-3.5 h-3.5 mr-1" /> Reject
                         </Button>
+
+                        {job.channel === 'cloud' && job.payment_status === 'claimed' && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              const { error } = await supabase.from('print_jobs')
+                                .update({ payment_status: 'paid' }).eq('id', job.cloud_job_id as string)
+                              if (!error) setJobs(prev => prev.map(j => j.id === job.id ? { ...j, payment_status: 'paid' } : j))
+                            }}
+                            className="h-8 text-xs border-amber-500/40 text-amber-600"
+                          >
+                            Confirm payment received
+                          </Button>
+                        )}
 
                         <Button
                           size="sm"
@@ -2492,9 +2567,19 @@ export default function App() {
               >
                 <Printer className="w-3.5 h-3.5" /> Printers
               </button>
+              {shopRecord && (
+                <button
+                  type="button"
+                  onClick={() => setSettingsTab('pay')}
+                  className={`px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 ${settingsTab === 'pay' ? 'border-primary text-primary bg-card' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                >
+                  ₹ Prices &amp; Payments
+                </button>
+              )}
             </div>
 
             <div className="p-5 flex-1 overflow-y-auto flex flex-col gap-4 text-xs">
+              {settingsTab === 'pay' && shopRecord && <ShopPaymentSettings shop={shopRecord} />}
               {/* Tab: Cloud SaaS */}
               {settingsTab === 'cloud' && (
                 <div className="flex flex-col gap-4">

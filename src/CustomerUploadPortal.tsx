@@ -1,6 +1,8 @@
 import { countPdfPages, extractPdfPages, formatPages, parsePageRange } from './pdfPages'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase, ShopRecord, isShopLive } from './supabaseClient'
+import JobStatusPanel from './components/JobStatusPanel'
+import PagePreview from './components/PagePreview'
 import { Point2D, detectCardCorners, warpPerspectiveTransform } from './lib/cardDetector'
 import { LogoLoader } from './components/LogoLoader'
 
@@ -364,6 +366,20 @@ export default function CustomerUploadPortal() {
   const [onlySomePages, setOnlySomePages] = useState(false)
   const [pageInput, setPageInput] = useState('')
   const isPdfDoc = !!selectedDocFile && /\.pdf$/i.test(selectedDocFile.name)
+  // Locked/unreadable PDFs: the customer types the page count so the price can be shown
+  const [manualPages, setManualPages] = useState('1')
+
+  // Pages that will actually be printed (before copies)
+  const chosenPageList: number[] | null =
+    mode !== 'card' && isPdfDoc && onlySomePages && pdfPageCount
+      ? parsePageRange(pageInput, pdfPageCount) : null
+  const pagesToPrint =
+    mode === 'card' || !isPdfDoc ? 1
+    : pdfPageCount === 0 ? Math.max(1, Math.min(500, Math.floor(Number(manualPages) || 1)))
+    : chosenPageList ? chosenPageList.length
+    : pdfPageCount ?? 1
+  const pricePerPage = colorMode === 'color' ? Number(shopDetails?.price_color ?? 10) : Number(shopDetails?.price_bw ?? 2)
+  const estTotal = pagesToPrint * copies * pricePerPage
 
   useEffect(() => {
     setPdfPageCount(null)
@@ -395,6 +411,7 @@ export default function CustomerUploadPortal() {
     customer: string
     details: string
     shop: string
+    id: string
   } | null>(null)
 
   // Canvas Ref for A4 live preview
@@ -1330,10 +1347,15 @@ export default function CustomerUploadPortal() {
       const formattedCustomer = `${trimmedName} [${printDetailsStr}]`
 
       // 4. Insert row into print_jobs table (with client_session_id for anti-spam rate limiting)
+      const jobId = crypto.randomUUID()
       let { error: jobError } = await supabase
         .from('print_jobs')
         .insert([
           {
+            id: jobId,
+            pages: pagesToPrint,
+            copies,
+            is_color: colorMode === 'color',
             shop_unique_id: shopId,
             customer_name: formattedCustomer,
             file_url: fileUrl,
@@ -1348,6 +1370,10 @@ export default function CustomerUploadPortal() {
           .from('print_jobs')
           .insert([
             {
+              id: jobId,
+              pages: pagesToPrint,
+              copies,
+              is_color: colorMode === 'color',
               shop_unique_id: shopId,
               customer_name: formattedCustomer,
               file_url: fileUrl,
@@ -1366,7 +1392,8 @@ export default function CustomerUploadPortal() {
       setSuccessJob({
         customer: trimmedName,
         details: printDetailsStr,
-        shop: shopDetails?.shop_name || shopId
+        shop: shopDetails?.shop_name || shopId,
+        id: jobId
       })
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err: unknown) {
@@ -1860,7 +1887,14 @@ export default function CustomerUploadPortal() {
             {mode !== 'card' && isPdfDoc && pdfPageCount !== null && pdfPageCount !== 1 && (
               <div className="bg-[#090d16] border border-[#1e293b] rounded-xl p-3 mb-4">
                 {pdfPageCount === 0 ? (
-                  <div className="text-xs text-amber-400">{t.pagesLocked}</div>
+                  <div className="text-xs text-amber-400">
+                    {t.pagesLocked}
+                    <label className="mt-2 flex items-center justify-between text-slate-300">
+                      <span>Number of pages (for the price)</span>
+                      <input type="number" min={1} max={500} value={manualPages} onChange={e => setManualPages(e.target.value)}
+                        className="w-20 h-8 px-2 bg-[#131b2e] border border-[#1e293b] rounded-lg text-white text-sm" />
+                    </label>
+                  </div>
                 ) : (
                   <>
                     <div className="flex items-center justify-between text-xs font-semibold mb-2">
@@ -1900,6 +1934,16 @@ export default function CustomerUploadPortal() {
                     )}
                   </>
                 )}
+              </div>
+            )}
+
+            {mode !== 'card' && isPdfDoc && selectedDocFile && !!pdfPageCount && (
+              <div className="mb-4">
+                <div className="text-[11px] text-slate-400">Preview of pages to print</div>
+                <PagePreview
+                  file={selectedDocFile}
+                  pages={chosenPageList ?? Array.from({ length: Math.min(pdfPageCount, 6) }, (_, i) => i + 1)}
+                />
               </div>
             )}
 
@@ -2045,6 +2089,14 @@ export default function CustomerUploadPortal() {
               </div>
             </div>
 
+            {/* Price */}
+            <div className="bg-[#090d16] border border-[#1e293b] rounded-xl p-3 mb-4 text-xs flex items-center justify-between">
+              <span className="text-slate-400">
+                {pagesToPrint} {pagesToPrint === 1 ? 'page' : 'pages'} × {copies} {copies === 1 ? 'copy' : 'copies'} × ₹{pricePerPage}
+              </span>
+              <span className="text-lg font-extrabold text-white">₹{estTotal.toFixed(2)}</span>
+            </div>
+
             {/* Send to Printer Button */}
             <button
               type="button"
@@ -2097,6 +2149,8 @@ export default function CustomerUploadPortal() {
                 </span>
               </div>
             </div>
+
+            <JobStatusPanel jobId={successJob.id} shop={shopDetails} customer={successJob.customer} />
 
             {/* Google AdSense / Sponsor Placeholder */}
             <div className="bg-[#090d16] border border-dashed border-[#1e293b] rounded-xl p-3 mb-5 text-center">
