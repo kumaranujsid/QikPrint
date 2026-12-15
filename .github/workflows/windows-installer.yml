@@ -14,7 +14,7 @@ jobs:
     runs-on: windows-latest
     env:
       # Settings > Secrets and variables > Actions > Variables > SITE_URL
-      VITE_PUBLIC_APP_URL: ${{ vars.SITE_URL }}
+      VITE_PUBLIC_APP_URL: ${{ vars.SITE_URL || 'https://qikprint-web.kumaranujsid.workers.dev' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
