@@ -29,7 +29,7 @@ Update the sections below to match your repository's actual stack:
 ## Project Structure
 
 ```text
-nearbyprint/
+qikprint/
 ├── client/          # Frontend application (if applicable)
 ├── server/          # Backend API & services (if applicable)
 ├── shared/          # Shared types, schemas, or utilities (if applicable)
