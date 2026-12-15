@@ -1,4 +1,4 @@
-# NearbyPrint
+# QikPrint
 
 > A smart, location-aware printing platform connecting users with nearby print shops for fast, hassle-free document and photo printing.
 
@@ -7,11 +7,11 @@
 
 ## Overview
 
-**NearbyPrint** streamlines the local printing experience by helping users discover nearby print shops, check availability and pricing/services, upload or queue print jobs, and pick up prints without waiting in long lines or emailing files on the spot.
+**QikPrint** streamlines the local printing experience by helping users discover nearby print shops, check availability and pricing/services, upload or queue print jobs, and pick up prints without waiting in long lines or emailing files on the spot.
 
 ## Key Features
 
-- **Nearby Print Shop Discovery:** Find local print shops based on location, distance, and available services (B&W, color, bulk printing, binding, photo prints, etc.).
+- **QikPrint Shop Discovery:** Find local print shops based on location, distance, and available services (B&W, color, bulk printing, binding, photo prints, etc.).
 - **Print Job Preparation:** Upload documents and configure print preferences (page range, copies, color mode, paper size, double-sided) ahead of time.
 - **Order Tracking & Status Updates:** Track print jobs from submission to ready-for-pickup.
 - **Shop Management (if applicable):** Manage incoming print queues, pricing, operating hours, and order fulfillment.
@@ -51,8 +51,8 @@ Make sure you have the following installed:
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/kumaranujsid/nearbyprint.git
-   cd nearbyprint
+   git clone https://github.com/kumaranujsid/qikprint.git
+   cd qikprint
    ```
 
 2. **Install dependencies:**
@@ -94,7 +94,7 @@ Make sure you have the following installed:
 
 ## Contributing
 
-Contributions are welcome! If you'd like to improve **NearbyPrint**:
+Contributions are welcome! If you'd like to improve **QikPrint**:
 
 1. Fork the repository.
 2. Create a feature branch (`git checkout -b feature/amazing-feature`).
