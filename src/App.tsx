@@ -1283,6 +1283,7 @@ export default function App() {
         colorMode: job.color_mode || 'bw',
         paperSize: paperMatch ? paperMatch[1] : undefined,
         orientation: orientMatch ? orientMatch[1].toLowerCase() : undefined,
+        sides: /\bDuplex\b/i.test(metaStr) ? 'double' : /\b1-Sided\b/i.test(metaStr) ? 'single' : undefined,
       })
 
       // 3. Print the document

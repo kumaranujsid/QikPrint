@@ -107,3 +107,9 @@ Contributions are welcome! If you'd like to improve **QikPrint**:
 This project is licensed under the [MIT License](LICENSE) — update this if you use a different license.
 
 
+
+## Upload limits and cleanup
+
+- Each customer phone can have 3 jobs waiting and each shop 100; a shop folder holds at most 300 files. Files must be PDF, JPG, PNG or WebP, up to 10 MB.
+- Files and jobs still waiting after 24 hours are removed (job status `expired`) by the `cleanup-temp-docs` Edge Function, scheduled hourly (`supabase/cleanup-schedule.sql`).
+- Single or double-sided printing chosen by the customer is applied when printing.

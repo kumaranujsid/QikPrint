@@ -1605,6 +1605,32 @@ struct PrintOptions {
     orientation: i32,
     /// Target paper size from web/cloud portals (`Auto` for IPP jobs).
     paper_size: PaperSize,
+    /// One- or two-sided printing. `Unspecified` leaves the printer's own
+    /// default alone, which is what every job did before this existed.
+    sides: Sides,
+}
+
+/// Print sides requested by a job.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+enum Sides {
+    #[default]
+    Unspecified,
+    OneSided,
+    TwoSided,
+}
+
+impl Sides {
+    /// Accepts the portals' `single` / `double` and IPP's `one-sided` /
+    /// `two-sided-long-edge` / `two-sided-short-edge`.
+    fn parse(value: Option<&str>) -> Sides {
+        match value.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
+            Some("single") | Some("one-sided") | Some("simplex") => Sides::OneSided,
+            Some("double") | Some("duplex") | Some("two-sided-long-edge") | Some("two-sided-short-edge") => {
+                Sides::TwoSided
+            }
+            _ => Sides::Unspecified,
+        }
+    }
 }
 
 /// RFC 8011 4.2.14 `orientation-requested` values this printer honours.
@@ -1623,6 +1649,7 @@ impl Default for PrintOptions {
             copies: 1,
             orientation: ORIENTATION_PORTRAIT,
             paper_size: PaperSize::Auto,
+            sides: Sides::Unspecified,
         }
     }
 }
@@ -1642,10 +1669,18 @@ impl PrintOptions {
         let orientation = req_int(attrs, "orientation-requested")
             .filter(|o| (ORIENTATION_PORTRAIT..=ORIENTATION_REVERSE_PORTRAIT).contains(o))
             .unwrap_or(base.orientation);
+        let sides = match req_str(attrs, "sides") {
+            Some(v) => match Sides::parse(Some(&v)) {
+                Sides::Unspecified => base.sides,
+                known => known,
+            },
+            None => base.sides,
+        };
         PrintOptions {
             copies,
             orientation,
             paper_size: base.paper_size,
+            sides,
         }
     }
 
@@ -1690,6 +1725,11 @@ impl PrintOptions {
             PaperSize::A4 => parts.push("paper=A4".into()),
             PaperSize::Legal => parts.push("paper=legal".into()),
             PaperSize::Auto | PaperSize::Photo4x6 => {}
+        }
+        match self.sides {
+            Sides::OneSided => parts.push("simplex".into()),
+            Sides::TwoSided => parts.push("duplex".into()),
+            Sides::Unspecified => {}
         }
         parts.join(",")
     }
@@ -2297,6 +2337,7 @@ async fn submit_cloud_job(
     color_mode: Option<String>,
     paper_size: Option<String>,
     orientation: Option<String>,
+    sides: Option<String>,
 ) -> Result<u32, String> {
     if data.is_empty() {
         return Err("Empty document data received".into());
@@ -2353,6 +2394,7 @@ async fn submit_cloud_job(
                         ORIENTATION_PORTRAIT
                     },
                     paper_size: PaperSize::from_str_opt(paper_size.as_deref()),
+                    sides: Sides::parse(sides.as_deref()),
                 },
                 ipp_state: JOB_PENDING,
             },
@@ -3530,6 +3572,7 @@ async fn web_print_post(
         .clamp(1, 99);
 
     let color_mode = header_str("x-qik-color").unwrap_or_else(|| "bw".into());
+    let sides = Sides::parse(header_str("x-qik-duplex").as_deref());
     let is_card = header_str("x-qik-is-card").map(|v| v == "true").unwrap_or(false);
     let paper_size = PaperSize::from_str_opt(header_str("x-qik-paper-size").as_deref());
     let orientation = if header_str("x-qik-orientation")
@@ -3556,6 +3599,7 @@ async fn web_print_post(
         copies,
         orientation,
         paper_size,
+        sides,
     };
 
     let card_tag = if is_card { " [ID Card CR80]" } else { "" };
@@ -4157,6 +4201,7 @@ async fn relay_print(
             .filter(|o| (ORIENTATION_PORTRAIT..=ORIENTATION_REVERSE_PORTRAIT).contains(o))
             .unwrap_or(ORIENTATION_PORTRAIT),
         paper_size: PaperSize::Auto,
+        ..PrintOptions::default()
     };
 
     if body.is_empty() {
@@ -6838,6 +6883,7 @@ trailer<</Root 1 0 R>>\n\
                 copies: 3,
                 orientation: ORIENTATION_LANDSCAPE,
                 paper_size: PaperSize::Auto,
+                ..PrintOptions::default()
             },
             "the host must print three landscape copies, not one portrait copy"
         );
@@ -7340,6 +7386,7 @@ trailer<</Root 1 0 R>>\n\
                 copies: 3,
                 orientation: ORIENTATION_LANDSCAPE,
                 paper_size: PaperSize::Auto,
+                ..PrintOptions::default()
             }
         );
 
@@ -7363,6 +7410,7 @@ trailer<</Root 1 0 R>>\n\
             copies: 4,
             orientation: ORIENTATION_REVERSE_PORTRAIT,
             paper_size: PaperSize::Auto,
+            ..PrintOptions::default()
         };
         assert_eq!(
             PrintOptions::from_request(&job_template(&[]), carried),
@@ -7377,11 +7425,29 @@ trailer<</Root 1 0 R>>\n\
                 copies: 2,
                 orientation: ORIENTATION_REVERSE_PORTRAIT,
                 paper_size: PaperSize::Auto,
+                ..PrintOptions::default()
             }
         );
     }
 
     /// The exact `-print-settings` list handed to SumatraPDF.
+    #[test]
+    fn sides_choice_reaches_the_print_command() {
+        let with = |sides| PrintOptions { sides, ..PrintOptions::default() }.sumatra_print_settings();
+        assert_eq!(with(Sides::Unspecified), "", "an IPP job that says nothing keeps the printer's default");
+        assert_eq!(with(Sides::OneSided), "simplex");
+        assert_eq!(with(Sides::TwoSided), "duplex");
+        assert_eq!(
+            PrintOptions { copies: 2, sides: Sides::TwoSided, ..PrintOptions::default() }.sumatra_print_settings(),
+            "2x,duplex"
+        );
+        assert_eq!(Sides::parse(Some("double")), Sides::TwoSided);
+        assert_eq!(Sides::parse(Some("two-sided-long-edge")), Sides::TwoSided);
+        assert_eq!(Sides::parse(Some("single")), Sides::OneSided);
+        assert_eq!(Sides::parse(Some("nonsense")), Sides::Unspecified);
+        assert_eq!(Sides::parse(None), Sides::Unspecified);
+    }
+
     #[test]
     fn sumatra_settings_carry_copies_and_orientation() {
         assert_eq!(
@@ -7439,6 +7505,7 @@ trailer<</Root 1 0 R>>\n\
                 copies: 1,
                 orientation: ORIENTATION_PORTRAIT,
                 paper_size: PaperSize::Legal,
+                ..PrintOptions::default()
             }
             .sumatra_print_settings(),
             "paper=legal"
