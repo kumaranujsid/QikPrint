@@ -47,5 +47,5 @@ jobs:
           else
             gh release create "$tag" src-tauri/target/release/bundle/nsis/*.exe --target "$GITHUB_SHA" --latest \
               --title "QikPrint $tag for Windows" \
-              --notes "Windows installer. It is not code-signed; if Windows warns you, choose More info, then Run anyway."
+              --notes "Windows installer, based on NearbyPrint by Nootan Kumar (github.com/imnootan/nearbyprint-web). It is not code-signed; if Windows warns you, choose More info, then Run anyway."
           fi
