@@ -106,6 +106,4 @@ Contributions are welcome! If you'd like to improve **NearbyPrint**:
 
 This project is licensed under the [MIT License](LICENSE) — update this if you use a different license.
 
-## Author
 
-**Anuj Kumar** — [@kumaranujsid](https://github.com/kumaranujsid)
