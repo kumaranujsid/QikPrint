@@ -19,12 +19,12 @@ export const siteConfig = {
   },
   github: {
     repoOwner: 'kumaranujsid',
-    repoName: 'nearbyprint',
-    releasesApiUrl: 'https://api.github.com/repos/kumaranujsid/nearbyprint/releases/latest',
-    releasesPageUrl: 'https://github.com/kumaranujsid/nearbyprint/releases/latest',
+    repoName: 'QikPrint',
+    releasesApiUrl: 'https://api.github.com/repos/kumaranujsid/QikPrint/releases/latest',
+    releasesPageUrl: 'https://github.com/kumaranujsid/QikPrint/releases/latest',
     fallbackVersion: 'v0.2.0',
-    fallbackWindowsUrl: 'https://github.com/kumaranujsid/nearbyprint/releases/latest',
-    fallbackMacUrl: 'https://github.com/kumaranujsid/nearbyprint/releases/latest',
+    fallbackWindowsUrl: 'https://github.com/kumaranujsid/QikPrint/releases/latest',
+    fallbackMacUrl: 'https://github.com/kumaranujsid/QikPrint/releases/latest',
   },
   adsense: {
     // Replace with your approved AdSense publisher ID (e.g. 'ca-pub-1234567890123456')
