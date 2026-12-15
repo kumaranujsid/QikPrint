@@ -1,6 +1,6 @@
 [package]
 name = "qikprint"
-version = "0.2.0"
+version = "0.2.1"
 description = "A minimalist app to share a wired printer over local Wi-Fi."
 authors = ["you"]
 edition = "2021"

@@ -7,7 +7,10 @@ type Mode = 'none' | 'upi' | 'razorpay'
 export default function ShopPaymentSettings({ shop }: { shop: ShopRecord }) {
   const [bw, setBw] = useState(String(shop.price_bw ?? 2))
   const [color, setColor] = useState(String(shop.price_color ?? 10))
-  const [mode, setMode] = useState<Mode>(shop.payment_mode ?? 'none')
+  const [enabled, setEnabled] = useState((shop.payment_mode ?? 'none') !== 'none')
+  const [method, setMethod] = useState<Exclude<Mode, 'none'>>(
+    shop.payment_mode === 'razorpay' ? 'razorpay' : 'upi')
+  const mode: Mode = enabled ? method : 'none'
   const [upi, setUpi] = useState(shop.upi_id ?? '')
   const [keyId, setKeyId] = useState(shop.razorpay_key_id ?? '')
   const [secret, setSecret] = useState('')
@@ -25,7 +28,10 @@ export default function ShopPaymentSettings({ shop }: { shop: ShopRecord }) {
     if (!(pBw >= 0 && pBw <= 1000) || !(pColor >= 0 && pColor <= 1000)) {
       return setMsg({ ok: false, text: 'Enter prices between 0 and 1000.' })
     }
-    if (mode === 'upi' && !/^[\w.\-]{2,}@[\w]{2,}$/.test(upi.trim())) {
+    if (keyId.trim() && !/^rzp_(test|live)_[A-Za-z0-9]{6,40}$/.test(keyId.trim())) {
+      return setMsg({ ok: false, text: 'Key ID should look like rzp_test_… or rzp_live_…' })
+    }
+    if ((mode === 'upi' || upi.trim()) && !/^[A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9]{1,30}$/.test(upi.trim())) {
       return setMsg({ ok: false, text: 'Enter a valid UPI ID like name@bank.' })
     }
     if (mode === 'razorpay' && (!keyId.trim() || (!hasSecret && !secret.trim()))) {
@@ -43,11 +49,12 @@ export default function ShopPaymentSettings({ shop }: { shop: ShopRecord }) {
         price_bw: pBw,
         price_color: pColor,
         payment_mode: mode,
-        upi_id: mode === 'upi' ? upi.trim() : null,
-        razorpay_key_id: mode === 'razorpay' ? keyId.trim() : null,
+        // Details are kept while payments are switched off, so turning them on again is one tap
+        upi_id: upi.trim() || null,
+        razorpay_key_id: keyId.trim() || null,
       }).eq('shop_unique_id', shop.shop_unique_id)
       if (error) throw error
-      setMsg({ ok: true, text: 'Saved. Customers see the new prices right away.' })
+      setMsg({ ok: true, text: 'Saved. Payments are now '+(mode==='none'?'OFF (pay at counter)':'ON')+'. Customers see this right away.' })
     } catch (e: any) {
       setMsg({ ok: false, text: e?.message ?? 'Could not save.' })
     } finally {
@@ -67,13 +74,25 @@ export default function ShopPaymentSettings({ shop }: { shop: ShopRecord }) {
         </label>
       </div>
 
-      <label className="block">How do customers pay?
-        <select className={input} value={mode} onChange={e => setMode(e.target.value as Mode)}>
-          <option value="none">Pay at the counter</option>
-          <option value="upi">My UPI ID (customer pays, I confirm)</option>
-          <option value="razorpay">Razorpay (cards, UPI, netbanking, auto-confirmed)</option>
-        </select>
+      <label className="flex items-center justify-between rounded-lg border border-slate-300 px-3 py-2.5 cursor-pointer">
+        <span>
+          <span className="block font-semibold">Accept online payments</span>
+          <span className="block text-xs text-slate-500">
+            {enabled ? 'On: customers pay from their phone.' : 'Off: customers pay at the counter.'}
+          </span>
+        </span>
+        <input type="checkbox" role="switch" checked={enabled} onChange={e => setEnabled(e.target.checked)}
+          className="h-5 w-5 accent-indigo-600" />
       </label>
+
+      {enabled && (
+        <label className="block">Payment method
+          <select className={input} value={method} onChange={e => setMethod(e.target.value as Exclude<Mode, 'none'>)}>
+            <option value="upi">My UPI ID (customer pays, I confirm)</option>
+            <option value="razorpay">Razorpay (cards, UPI, netbanking, auto-confirmed)</option>
+          </select>
+        </label>
+      )}
 
       {mode === 'upi' && (
         <label className="block">Your UPI ID
