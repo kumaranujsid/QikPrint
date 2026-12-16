@@ -41,3 +41,51 @@ export async function extractPdfPages(file: Blob, pages: number[]): Promise<Blob
   copied.forEach(page => target.addPage(page))
   return new Blob([new Uint8Array(await target.save())], { type: 'application/pdf' })
 }
+
+// Several pages on one sheet ("N-up"). Done on the customer's device like page selection,
+// so the shop receives a normal PDF whose page count is the number of sheets.
+export type PerSheet = 1 | 2 | 4 | 6 | 9
+export const PER_SHEET_OPTIONS: PerSheet[] = [1, 2, 4, 6, 9]
+
+/** Grid and sheet orientation for each option (2 and 6 use a landscape sheet). */
+export const SHEET_LAYOUT: Record<PerSheet, { cols: number; rows: number; landscape: boolean }> = {
+  1: { cols: 1, rows: 1, landscape: false },
+  2: { cols: 2, rows: 1, landscape: true },
+  4: { cols: 2, rows: 2, landscape: false },
+  6: { cols: 3, rows: 2, landscape: true },
+  9: { cols: 3, rows: 3, landscape: false },
+}
+
+const SHEET_SIZE: Record<string, [number, number]> = { A4: [595.28, 841.89], Legal: [612, 1008] }
+
+export function sheetsNeeded(pages: number, perSheet: PerSheet): number {
+  return Math.ceil(pages / perSheet)
+}
+
+export async function nUpPdf(file: Blob, pages: number[], perSheet: PerSheet, paper: 'A4' | 'Legal'): Promise<Blob> {
+  const { PDFDocument, rgb } = await import('pdf-lib')
+  const source = await PDFDocument.load(await file.arrayBuffer())
+  const target = await PDFDocument.create()
+  const { cols, rows, landscape } = SHEET_LAYOUT[perSheet]
+  const [pw, ph] = SHEET_SIZE[paper] ?? SHEET_SIZE.A4
+  const [sw, sh] = landscape ? [ph, pw] : [pw, ph]
+  const margin = 18, gap = 8
+  const cellW = (sw - margin * 2 - gap * (cols - 1)) / cols
+  const cellH = (sh - margin * 2 - gap * (rows - 1)) / rows
+  const embedded = await target.embedPages(pages.map(p => source.getPage(p - 1)))
+
+  for (let start = 0; start < embedded.length; start += perSheet) {
+    const sheet = target.addPage([sw, sh])
+    embedded.slice(start, start + perSheet).forEach((page, i) => {
+      const scale = Math.min(cellW / page.width, cellH / page.height)
+      const w = page.width * scale, h = page.height * scale
+      const col = i % cols, row = Math.floor(i / cols)
+      const x = margin + col * (cellW + gap) + (cellW - w) / 2
+      const y = sh - margin - row * (cellH + gap) - cellH + (cellH - h) / 2
+      sheet.drawPage(page, { x, y, width: w, height: h })
+      // thin outline so the page edges are visible on a crowded sheet
+      sheet.drawRectangle({ x, y, width: w, height: h, borderColor: rgb(0.6, 0.6, 0.6), borderWidth: 0.4 })
+    })
+  }
+  return new Blob([new Uint8Array(await target.save())], { type: 'application/pdf' })
+}

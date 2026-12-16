@@ -1,4 +1,4 @@
-import { countPdfPages, extractPdfPages, formatPages, parsePageRange } from './pdfPages'
+import { countPdfPages, extractPdfPages, formatPages, parsePageRange, nUpPdf, sheetsNeeded, PER_SHEET_OPTIONS, SHEET_LAYOUT, PerSheet } from './pdfPages'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase, ShopRecord, isShopLive } from './supabaseClient'
 import JobStatusPanel from './components/JobStatusPanel'
@@ -364,6 +364,7 @@ export default function CustomerUploadPortal() {
   // PDF page selection: null = counting, 0 = locked or unreadable
   const [pdfPageCount, setPdfPageCount] = useState<number | null>(null)
   const [onlySomePages, setOnlySomePages] = useState(false)
+  const [perSheet, setPerSheet] = useState<PerSheet>(1)
   const [pageInput, setPageInput] = useState('')
   const isPdfDoc = !!selectedDocFile && /\.pdf$/i.test(selectedDocFile.name)
   // Locked/unreadable PDFs: the customer types the page count so the price can be shown
@@ -378,12 +379,17 @@ export default function CustomerUploadPortal() {
     : pdfPageCount === 0 ? Math.max(1, Math.min(500, Math.floor(Number(manualPages) || 1)))
     : chosenPageList ? chosenPageList.length
     : pdfPageCount ?? 1
+  // Several pages per sheet: only readable PDFs on A4/Legal. The shop is charged per sheet.
+  const canNUp = mode !== 'card' && isPdfDoc && !!pdfPageCount && paperSize !== '4x6'
+  const activePerSheet: PerSheet = canNUp ? perSheet : 1
+  const sheetsToPrint = sheetsNeeded(pagesToPrint, activePerSheet)
   const pricePerPage = colorMode === 'color' ? Number(shopDetails?.price_color ?? 10) : Number(shopDetails?.price_bw ?? 2)
-  const estTotal = pagesToPrint * copies * pricePerPage
+  const estTotal = sheetsToPrint * copies * pricePerPage
 
   useEffect(() => {
     setPdfPageCount(null)
     setOnlySomePages(false)
+    setPerSheet(1)
     setPageInput('')
     if (!selectedDocFile || !/\.pdf$/i.test(selectedDocFile.name)) return
     let stale = false
@@ -1269,7 +1275,18 @@ export default function CustomerUploadPortal() {
       }
       setIsSubmitting(true)
       setSubmitProgress(20)
-      if (chosenPages) {
+      if (activePerSheet > 1 && pdfPageCount) {
+        try {
+          const list = chosenPages ?? Array.from({ length: pdfPageCount }, (_, i) => i + 1)
+          payloadBlob = await nUpPdf(selectedDocFile, list, activePerSheet, paperSize === 'Legal' ? 'Legal' : 'A4')
+        } catch (err) {
+          alert(`${t.alertUploadFail} (${err instanceof Error ? err.message : String(err)})`)
+          setIsSubmitting(false)
+          return
+        }
+        fileName = selectedDocFile.name
+        pageNote = ` · ${activePerSheet} pages per sheet${chosenPages ? ' (Pages ' + formatPages(chosenPages) + ')' : ''}`
+      } else if (chosenPages) {
         try {
           payloadBlob = await extractPdfPages(selectedDocFile, chosenPages)
         } catch (err) {
@@ -1343,7 +1360,7 @@ export default function CustomerUploadPortal() {
       setSubmitProgress(90)
 
       // 3. Format customer name with metadata for desktop queue
-      const printDetailsStr = `${copies} ${copies > 1 ? 'Copies' : 'Copy'} · ${colorMode === 'bw' ? 'B&W' : 'Color'} · ${paperSize} (${orientation})${isCard ? ' · CR80 ' + cardLayout : ' · ' + (docSides === 'single' ? '1-Sided' : 'Duplex')}${pageNote}`
+      const printDetailsStr = `${copies} ${copies > 1 ? 'Copies' : 'Copy'} · ${colorMode === 'bw' ? 'B&W' : 'Color'} · ${paperSize} (${activePerSheet > 1 ? (SHEET_LAYOUT[activePerSheet].landscape ? 'landscape' : 'portrait') : orientation})${isCard ? ' · CR80 ' + cardLayout : ' · ' + (docSides === 'single' ? '1-Sided' : 'Duplex')}${pageNote}`
       const formattedCustomer = `${trimmedName} [${printDetailsStr}]`
 
       // 4. Insert row into print_jobs table (with client_session_id for anti-spam rate limiting)
@@ -1353,7 +1370,7 @@ export default function CustomerUploadPortal() {
         .insert([
           {
             id: jobId,
-            pages: pagesToPrint,
+            pages: sheetsToPrint,
             copies,
             is_color: colorMode === 'color',
             shop_unique_id: shopId,
@@ -1371,7 +1388,7 @@ export default function CustomerUploadPortal() {
           .insert([
             {
               id: jobId,
-              pages: pagesToPrint,
+              pages: sheetsToPrint,
               copies,
               is_color: colorMode === 'color',
               shop_unique_id: shopId,
@@ -1937,6 +1954,37 @@ export default function CustomerUploadPortal() {
               </div>
             )}
 
+            {canNUp && (
+              <div className="bg-[#090d16] border border-[#1e293b] rounded-xl p-3 mb-4">
+                <div className="flex items-center justify-between text-xs font-semibold mb-2">
+                  <span className="text-slate-300">Pages per sheet</span>
+                  <span className="text-blue-400">Saves paper</span>
+                </div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {PER_SHEET_OPTIONS.map(n => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setPerSheet(n)}
+                      className={`py-2 rounded-lg border text-xs font-semibold ${
+                        perSheet === n
+                          ? 'border-blue-500 bg-blue-500/10 text-blue-400'
+                          : 'border-[#1e293b] bg-[#131b2e] text-slate-400'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                {perSheet > 1 && (
+                  <div className="mt-2 text-[11px] text-slate-400">
+                    {pagesToPrint} {pagesToPrint === 1 ? 'page' : 'pages'} will print on {sheetsToPrint} {sheetsToPrint === 1 ? 'sheet' : 'sheets'}
+                    {SHEET_LAYOUT[perSheet].landscape ? ' (sheet turned sideways)' : ''}. Text gets smaller with more pages per sheet.
+                  </div>
+                )}
+              </div>
+            )}
+
             {mode !== 'card' && isPdfDoc && selectedDocFile && !!pdfPageCount && (
               <div className="mb-4">
                 <div className="text-[11px] text-slate-400">Preview of pages to print</div>
@@ -2092,7 +2140,7 @@ export default function CustomerUploadPortal() {
             {/* Price */}
             <div className="bg-[#090d16] border border-[#1e293b] rounded-xl p-3 mb-4 text-xs flex items-center justify-between">
               <span className="text-slate-400">
-                {pagesToPrint} {pagesToPrint === 1 ? 'page' : 'pages'} × {copies} {copies === 1 ? 'copy' : 'copies'} × ₹{pricePerPage}
+                {sheetsToPrint} {sheetsToPrint === 1 ? 'sheet' : 'sheets'} × {copies} {copies === 1 ? 'copy' : 'copies'} × ₹{pricePerPage}
               </span>
               <span className="text-lg font-extrabold text-white">₹{estTotal.toFixed(2)}</span>
             </div>

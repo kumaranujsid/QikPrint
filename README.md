@@ -120,3 +120,7 @@ This project is licensed under the [MIT License](LICENSE) — update this if you
 - Payment can be pay-at-counter, the shop's own UPI ID (customer pays, shop taps "Confirm payment received"), or Razorpay on the shop's own account (auto-confirmed). The Razorpay key secret is stored in a table no browser can read and is used only by the `create-razorpay-order` and `verify-razorpay-payment` edge functions.
 - The server calculates the total, so a customer cannot change the price. Customers get a token number and a live queue position.
 - Auto-print only prints paid orders. Unpaid orders wait until payment arrives.
+
+## Pages per sheet
+
+Customers can print 2, 4, 6 or 9 PDF pages on one sheet (A4 or Legal). The pages are combined on the customer's device, the price is charged per sheet, and it works together with page selection. It is available on both the web upload page and the shop Wi-Fi page.
