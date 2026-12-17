@@ -16,11 +16,22 @@ export default function ShopPaymentSettings({ shop }: { shop: ShopRecord }) {
   const [secret, setSecret] = useState('')
   const [hasSecret, setHasSecret] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [hasCounterKey, setHasCounterKey] = useState(false)
+  const [newKey, setNewKey] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
     supabase.rpc('has_razorpay_secret').then(({ data }) => setHasSecret(data === true))
+    supabase.rpc('has_counter_key').then(({ data }) => setHasCounterKey(data === true))
   }, [])
+
+  async function makeCounterKey() {
+    if (hasCounterKey && !window.confirm('This replaces your current key. The counter app on your shop PC stops printing until you paste the new key. Continue?')) return
+    const { data, error } = await supabase.rpc('create_counter_key')
+    if (error || typeof data !== 'string') return setMsg({ ok: false, text: error?.message ?? 'Could not create a key.' })
+    setNewKey(data)
+    setHasCounterKey(true)
+  }
 
   async function save() {
     setMsg(null)
@@ -111,6 +122,23 @@ export default function ShopPaymentSettings({ shop }: { shop: ShopRecord }) {
           </label>
         </div>
       )}
+
+      <div className="rounded-lg border border-slate-300 p-3 space-y-2">
+        <div className="font-semibold">Counter app (Windows, QikPrint v2)</div>
+        <p className="text-xs text-slate-500">
+          The counter app on your shop PC uses this key to print your paid orders. Keep it private.
+          {hasCounterKey ? ' A key exists. Create a new one only if you lost it.' : ''}
+        </p>
+        {newKey && (
+          <div className="space-y-1">
+            <input readOnly value={newKey} onFocus={e => e.currentTarget.select()} className={input + ' font-mono text-xs'} />
+            <p className="text-xs text-amber-600">Copy it now. It is shown only once.</p>
+          </div>
+        )}
+        <button type="button" onClick={makeCounterKey} className="rounded-lg border border-slate-400 px-3 py-1.5 text-xs">
+          {hasCounterKey ? 'Create a new key' : 'Create counter key'}
+        </button>
+      </div>
 
       {msg && <p className={msg.ok ? 'text-green-600' : 'text-red-600'}>{msg.text}</p>}
       <button disabled={busy} onClick={save} className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-50">
