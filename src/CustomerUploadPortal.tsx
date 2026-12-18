@@ -1,6 +1,7 @@
 import { countPdfPages, extractPdfPages, formatPages, parsePageRange, nUpPdf, sheetsNeeded, PER_SHEET_OPTIONS, SHEET_LAYOUT, PerSheet } from './pdfPages'
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase, ShopRecord, isShopLive } from './supabaseClient'
+import { computeTotal, Service } from './pricing'
 import JobStatusPanel from './components/JobStatusPanel'
 import PagePreview from './components/PagePreview'
 import { Point2D, detectCardCorners, warpPerspectiveTransform } from './lib/cardDetector'
@@ -383,8 +384,21 @@ export default function CustomerUploadPortal() {
   const canNUp = mode !== 'card' && isPdfDoc && !!pdfPageCount && paperSize !== '4x6'
   const activePerSheet: PerSheet = canNUp ? perSheet : 1
   const sheetsToPrint = sheetsNeeded(pagesToPrint, activePerSheet)
-  const pricePerPage = colorMode === 'color' ? Number(shopDetails?.price_color ?? 10) : Number(shopDetails?.price_bw ?? 2)
-  const estTotal = sheetsToPrint * copies * pricePerPage
+  // Extra services the shop offers (lamination, binding, ...)
+  const [shopServices, setShopServices] = useState<Service[]>([])
+  const [pickedServices, setPickedServices] = useState<string[]>([])
+  const chosenServices = shopServices.filter(sv => pickedServices.includes(sv.id))
+  const shopClosed = shopDetails?.accepting === false
+  const bill = computeTotal(shopDetails ?? {}, {
+    sheets: sheetsToPrint, copies, color: colorMode === 'color',
+    paper: paperSize === 'Legal' ? 'Legal' : 'A4', services: chosenServices,
+  })
+  const pricePerPage = bill.perSheet
+  const estTotal = bill.total
+  useEffect(() => {
+    if (!shopId) return
+    supabase.rpc('get_shop_services', { p_shop_id: shopId }).then(({ data }) => setShopServices((data as Service[]) ?? []))
+  }, [shopId])
 
   useEffect(() => {
     setPdfPageCount(null)
@@ -1312,6 +1326,12 @@ export default function CustomerUploadPortal() {
         .rpc('get_public_shop', { p_shop_id: shopId })
         .maybeSingle()
 
+      if (latestShop && (latestShop as ShopRecord).accepting === false) {
+        setShopDetails(latestShop as ShopRecord)
+        alert((latestShop as ShopRecord).away_message || 'The shop is not taking orders right now. Please try again later.')
+        setIsSubmitting(false)
+        return
+      }
       if (latestShop && !isShopLive((latestShop as ShopRecord).last_active_at)) {
         setIsShopOnline(false)
         alert('Shop Counter is currently Offline. Please ask the shopkeeper to open QikPrint.')
@@ -1373,6 +1393,8 @@ export default function CustomerUploadPortal() {
             pages: sheetsToPrint,
             copies,
             is_color: colorMode === 'color',
+            paper: paperSize === 'Legal' ? 'Legal' : 'A4',
+            service_ids: chosenServices.map(sv => sv.id),
             shop_unique_id: shopId,
             customer_name: formattedCustomer,
             file_url: fileUrl,
@@ -1391,6 +1413,8 @@ export default function CustomerUploadPortal() {
               pages: sheetsToPrint,
               copies,
               is_color: colorMode === 'color',
+              paper: paperSize === 'Legal' ? 'Legal' : 'A4',
+              service_ids: chosenServices.map(sv => sv.id),
               shop_unique_id: shopId,
               customer_name: formattedCustomer,
               file_url: fileUrl,
@@ -1472,7 +1496,7 @@ export default function CustomerUploadPortal() {
           </button>
 
           {/* Cloud Online / Offline Badge */}
-          {isShopOnline ? (
+          {isShopOnline && !shopClosed ? (
             <div className="bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>{t.cloudBadge}</span>
@@ -1480,7 +1504,7 @@ export default function CustomerUploadPortal() {
           ) : (
             <div className="bg-red-500/15 border border-red-500/30 text-red-400 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-red-500" />
-              <span>Counter Offline</span>
+              <span>{shopClosed ? 'Closed' : 'Counter Offline'}</span>
             </div>
           )}
         </div>
@@ -1488,14 +1512,16 @@ export default function CustomerUploadPortal() {
 
       {/* Main Container */}
       <div className="max-w-[520px] mx-auto px-4 mt-4">
-        {!isShopOnline ? (
+        {!isShopOnline || shopClosed ? (
           <div className="bg-[#131b2e] border border-red-500/40 rounded-2xl p-6 sm:p-8 shadow-xl text-center flex flex-col items-center gap-4">
             <div className="w-14 h-14 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center text-2xl">
               🔒
             </div>
-            <h2 className="text-lg font-bold text-white">Counter Offline</h2>
+            <h2 className="text-lg font-bold text-white">{shopClosed ? 'Shop is closed right now' : 'Counter Offline'}</h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Shop Counter is currently Offline. Please ask the shopkeeper to open QikPrint.
+              {shopClosed
+                ? `${shopDetails?.away_message || 'The shop is not taking orders right now. Please try again later.'}${shopDetails?.opens_at && shopDetails?.closes_at ? ` Hours: ${shopDetails.opens_at.slice(0, 5)} to ${shopDetails.closes_at.slice(0, 5)}.` : ''}`
+                : 'Shop Counter is currently Offline. Please ask the shopkeeper to open QikPrint.'}
             </p>
             <button
               type="button"
@@ -2137,12 +2163,37 @@ export default function CustomerUploadPortal() {
               </div>
             </div>
 
+            {/* Extra services */}
+            {shopServices.length > 0 && (
+              <div className="bg-[#090d16] border border-[#1e293b] rounded-xl p-3 mb-4">
+                <div className="text-xs font-semibold text-slate-300 mb-2">Extras</div>
+                {shopServices.map(sv => (
+                  <label key={sv.id} className="flex items-center justify-between py-1.5 text-sm text-slate-200 cursor-pointer">
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={pickedServices.includes(sv.id)}
+                        onChange={e => setPickedServices(prev => (e.target.checked ? [...prev, sv.id] : prev.filter(x => x !== sv.id)))}
+                      />
+                      {sv.name}
+                    </span>
+                    <span className="text-slate-400">+₹{Number(sv.price).toFixed(2)}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+
             {/* Price */}
-            <div className="bg-[#090d16] border border-[#1e293b] rounded-xl p-3 mb-4 text-xs flex items-center justify-between">
-              <span className="text-slate-400">
-                {sheetsToPrint} {sheetsToPrint === 1 ? 'sheet' : 'sheets'} × {copies} {copies === 1 ? 'copy' : 'copies'} × ₹{pricePerPage}
-              </span>
-              <span className="text-lg font-extrabold text-white">₹{estTotal.toFixed(2)}</span>
+            <div className="bg-[#090d16] border border-[#1e293b] rounded-xl p-3 mb-4 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">
+                  {sheetsToPrint} {sheetsToPrint === 1 ? 'sheet' : 'sheets'} × {copies} {copies === 1 ? 'copy' : 'copies'} × ₹{pricePerPage}
+                </span>
+                <span className="text-lg font-extrabold text-white">₹{estTotal.toFixed(2)}</span>
+              </div>
+              {bill.discount > 0 && <div className="mt-1 text-emerald-400">Bulk discount −₹{bill.discount.toFixed(2)}</div>}
+              {bill.services > 0 && <div className="mt-1 text-slate-400">Extras +₹{bill.services.toFixed(2)}</div>}
+              {bill.total > bill.base - bill.discount + bill.services && <div className="mt-1 text-slate-400">Minimum order ₹{Number(shopDetails?.min_order ?? 0).toFixed(2)} applies</div>}
             </div>
 
             {/* Send to Printer Button */}

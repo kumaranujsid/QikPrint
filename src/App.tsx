@@ -19,6 +19,9 @@ import { listen, UnlistenFn } from '@tauri-apps/api/event'
 import { openPath, openUrl } from '@tauri-apps/plugin-opener'
 import { countPdfPages } from './pdfPages'
 import ShopPaymentSettings from './components/ShopPaymentSettings'
+import ShopTools from './components/ShopTools'
+import SalesReport from './components/SalesReport'
+import StalledAlert from './components/StalledAlert'
 import { supabase, ShopRecord, CloudPrintJob, SupporterRecord, deleteTempDoc, downloadTempDoc, getTempDocSignedUrl, SUPABASE_URL } from './supabaseClient'
 import { siteConfig } from './config/siteConfig'
 import { LogoLoader } from './components/LogoLoader'
@@ -48,6 +51,7 @@ type PrintJob = {
   total_amount?: number | null
   payment_status?: string | null
   payment_mode?: string | null
+  services?: string | null
 }
 
 type PrinterInfo = {
@@ -307,7 +311,7 @@ export default function App() {
 
   // Settings modal & sub-tab
   const [showSettings, setShowSettings] = useState(false)
-  const [settingsTab, setSettingsTab] = useState<'cloud' | 'network' | 'printers' | 'firewall' | 'relay' | 'pay'>('cloud')
+  const [settingsTab, setSettingsTab] = useState<'cloud' | 'network' | 'printers' | 'firewall' | 'relay' | 'pay' | 'tools' | 'sales'>('cloud')
   const [deviceName, setDeviceName] = useState<string>('')
   const [isSavingName, setIsSavingName] = useState(false)
 
@@ -508,6 +512,7 @@ export default function App() {
               total_amount: cj.total_amount ?? null,
               payment_status: cj.payment_status ?? null,
               payment_mode: cj.payment_mode ?? null,
+              services: cj.services_summary ?? null,
               message: `Cloud Order from ${customerName}`,
               printer: '',
               file_url: fileUrl,
@@ -1711,6 +1716,12 @@ export default function App() {
       </header>
 
       <main className="flex-1 max-w-3xl mx-auto w-full flex flex-col gap-5 px-5 py-5">
+        <StalledAlert
+          autoPrint={autoPrintCloud}
+          waiting={jobs
+            .filter(j => j.channel === 'cloud' && j.status === 'pending')
+            .map(j => ({ id: j.id, token_no: j.token_no, created_at: j.created_at, payment_status: j.payment_status }))}
+        />
         {/* CLEAN COUNTER SWITCHER */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-xl border border-border text-xs">
@@ -2220,6 +2231,11 @@ export default function App() {
                                 {job.total_amount ? ` ₹${Number(job.total_amount).toFixed(2)}` : ''}
                               </span>
                             )}
+                            {!!job.services && (
+                              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-violet-600 bg-violet-500/10 border-violet-500/30">
+                                + {job.services}
+                              </span>
+                            )}
                             {job.channel === 'cloud' && job.payment_status === 'counter' && !!job.total_amount && (
                               <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-slate-600 bg-slate-500/10 border-slate-500/30">
                                 Collect ₹{Number(job.total_amount).toFixed(2)}
@@ -2576,10 +2592,22 @@ export default function App() {
                   ₹ Prices &amp; Payments
                 </button>
               )}
+              {shopRecord && (['tools', 'sales'] as const).map(t => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setSettingsTab(t)}
+                  className={`px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 ${settingsTab === t ? 'border-primary text-primary bg-card' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
+                >
+                  {t === 'tools' ? 'Shop tools' : 'Sales'}
+                </button>
+              ))}
             </div>
 
             <div className="p-5 flex-1 overflow-y-auto flex flex-col gap-4 text-xs">
               {settingsTab === 'pay' && shopRecord && <ShopPaymentSettings shop={shopRecord} />}
+              {settingsTab === 'tools' && shopRecord && <ShopTools shop={shopRecord} />}
+              {settingsTab === 'sales' && shopRecord && <SalesReport />}
               {/* Tab: Cloud SaaS */}
               {settingsTab === 'cloud' && (
                 <div className="flex flex-col gap-4">

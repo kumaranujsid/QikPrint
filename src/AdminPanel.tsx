@@ -26,6 +26,7 @@ type AdminShopRow = {
   owner_name?: string
   last_active_at?: string | null
   created_at?: string
+  suspended?: boolean
 }
 
 // Strict privacy: never query file_url or customer_name in Admin Panel
@@ -79,6 +80,14 @@ export default function AdminPanel() {
   const userEmail = currentUser?.email?.toLowerCase() || null
   const isAuthorizedAdmin = isSuperAdminUser(currentUser)
 
+  const toggleSuspend = async (shopId: string, name: string, suspended: boolean) => {
+    const verb = suspended ? 'Reactivate' : 'Suspend'
+    if (!window.confirm(`${verb} "${name}"? ${suspended ? 'Customers can send orders to it again.' : 'Customers will not be able to send it any new orders.'}`)) return
+    const { error } = await supabase.from('shops').update({ suspended: !suspended }).eq('shop_unique_id', shopId)
+    if (error) { alert(error.message); return }
+    fetchAdminData()
+  }
+
   const fetchAdminData = async () => {
     if (!isAuthorizedAdmin) return
     setIsLoadingData(true)
@@ -87,7 +96,7 @@ export default function AdminPanel() {
       const [shopsRes, jobsRes] = await Promise.all([
         supabase
           .from('shops')
-          .select('id, shop_unique_id, shop_name, owner_name, last_active_at, created_at')
+          .select('id, shop_unique_id, shop_name, owner_name, last_active_at, created_at, suspended')
           .order('created_at', { ascending: false }),
         supabase
           .from('print_jobs')
@@ -711,12 +720,13 @@ export default function AdminPanel() {
                       )}
                     </button>
                   </th>
+                  <th className="py-2.5 px-3 text-right uppercase">Access</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1e293b]/60">
                 {filteredShops.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-500">
+                    <td colSpan={6} className="py-8 text-center text-slate-500">
                       No shops found.
                     </td>
                   </tr>
@@ -745,6 +755,15 @@ export default function AdminPanel() {
                       </td>
                       <td className="py-3 px-3 text-right font-bold text-sky-400">{shop.todayPrints}</td>
                       <td className="py-3 px-3 text-right font-bold text-emerald-400">{shop.totalPrints}</td>
+                      <td className="py-3 px-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => toggleSuspend(shop.shop_unique_id, shop.shop_name || shop.shop_unique_id, !!shop.suspended)}
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${shop.suspended ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-red-500/10 text-red-400 border-red-500/30'}`}
+                        >
+                          {shop.suspended ? 'Reactivate' : 'Suspend'}
+                        </button>
+                      </td>
                     </tr>
                   ))
                 )}

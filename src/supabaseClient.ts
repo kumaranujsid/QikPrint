@@ -28,6 +28,16 @@ export type ShopRecord = {
   payment_mode?: 'none' | 'upi' | 'razorpay'
   upi_id?: string | null
   razorpay_key_id?: string | null
+  legal_extra?: number
+  bulk_min_sheets?: number | null
+  bulk_percent?: number
+  min_order?: number
+  is_paused?: boolean
+  away_message?: string | null
+  opens_at?: string | null
+  closes_at?: string | null
+  accepting?: boolean
+  suspended?: boolean
 }
 
 export type CloudPrintJob = {

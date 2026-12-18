@@ -124,3 +124,9 @@ This project is licensed under the [MIT License](LICENSE) — update this if you
 ## Pages per sheet
 
 Customers can print 2, 4, 6 or 9 PDF pages on one sheet (A4 or Legal). The pages are combined on the customer's device, the price is charged per sheet, and it works together with page selection. It is available on both the web upload page and the shop Wi-Fi page.
+
+## Shop tools (v0.3.0)
+
+Settings → **Shop tools**: pause orders or set opening hours with a message for customers, add a Legal-paper surcharge, a minimum order and a bulk discount, and offer extra services (lamination, binding) that customers can tick. Totals are always worked out in the database.
+Settings → **Sales**: daily printed orders, sheets and money paid online / at the counter / still owed, with CSV download.
+The orders screen warns (with a beep, and a notification if allowed) when a ready order has waited 3 minutes without printing. Super admins can suspend or reactivate a shop from `/admin`.
