@@ -130,3 +130,7 @@ Customers can print 2, 4, 6 or 9 PDF pages on one sheet (A4 or Legal). The pages
 Settings → **Shop tools**: pause orders or set opening hours with a message for customers, add a Legal-paper surcharge, a minimum order and a bulk discount, and offer extra services (lamination, binding) that customers can tick. Totals are always worked out in the database.
 Settings → **Sales**: daily printed orders, sheets and money paid online / at the counter / still owed, with CSV download.
 The orders screen warns (with a beep, and a notification if allowed) when a ready order has waited 3 minutes without printing. Super admins can suspend or reactivate a shop from `/admin`.
+
+## WhatsApp "order ready" (v0.4.0)
+
+Customers can enter an optional mobile number on the upload page. After an order is printed, the shop's order card shows **Notify on WhatsApp**, which opens a ready-made message in WhatsApp (free click-to-chat, no business account). Migration: `supabase/migrations/20261224000000_customer_phone.sql`.
