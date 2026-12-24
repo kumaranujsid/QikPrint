@@ -338,6 +338,9 @@ export default function CustomerUploadPortal() {
   }, [])
 
   // Form State
+  const [customerPhone, setCustomerPhone] = useState<string>(() => {
+    try { return localStorage.getItem('qik_customer_phone') || '' } catch { return '' }
+  })
   const [customerName, setCustomerName] = useState<string>(() => {
     try {
       const saved = localStorage.getItem('qik_customer_name')
@@ -1382,6 +1385,10 @@ export default function CustomerUploadPortal() {
       // 3. Format customer name with metadata for desktop queue
       const printDetailsStr = `${copies} ${copies > 1 ? 'Copies' : 'Copy'} · ${colorMode === 'bw' ? 'B&W' : 'Color'} · ${paperSize} (${activePerSheet > 1 ? (SHEET_LAYOUT[activePerSheet].landscape ? 'landscape' : 'portrait') : orientation})${isCard ? ' · CR80 ' + cardLayout : ' · ' + (docSides === 'single' ? '1-Sided' : 'Duplex')}${pageNote}`
       const formattedCustomer = `${trimmedName} [${printDetailsStr}]`
+      let phoneDigits = customerPhone.replace(/\D/g, '')
+      if (phoneDigits.length === 12 && phoneDigits.startsWith('91')) phoneDigits = phoneDigits.slice(2)
+      if (phoneDigits && !/^[0-9]{10}$/.test(phoneDigits)) throw new Error('Enter a 10-digit mobile number or leave it empty')
+      try { localStorage.setItem('qik_customer_phone', phoneDigits) } catch {}
 
       // 4. Insert row into print_jobs table (with client_session_id for anti-spam rate limiting)
       const jobId = crypto.randomUUID()
@@ -1397,6 +1404,7 @@ export default function CustomerUploadPortal() {
             service_ids: chosenServices.map(sv => sv.id),
             shop_unique_id: shopId,
             customer_name: formattedCustomer,
+            customer_phone: phoneDigits || null,
             file_url: fileUrl,
             status: 'pending',
             client_session_id: clientSessionId,
@@ -1417,6 +1425,7 @@ export default function CustomerUploadPortal() {
               service_ids: chosenServices.map(sv => sv.id),
               shop_unique_id: shopId,
               customer_name: formattedCustomer,
+              customer_phone: phoneDigits || null,
               file_url: fileUrl,
               status: 'pending',
             }
@@ -1563,6 +1572,23 @@ export default function CustomerUploadPortal() {
                 placeholder={t.customerPlaceholder}
                 className="w-full px-3.5 py-2.5 bg-transparent border border-[#1e293b] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl text-sm text-white placeholder-slate-500 outline-none transition-all"
                 required
+              />
+            </div>
+
+            {/* Optional WhatsApp number */}
+            <div className="mb-4">
+              <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                {lang === 'hi' ? 'व्हाट्सऐप नंबर' : 'WhatsApp number'}{' '}
+                <span className="text-slate-400 font-normal">{lang === 'hi' ? '(वैकल्पिक, ऑर्डर तैयार होने पर सूचना)' : '(optional, to tell you when it is ready)'}</span>
+              </label>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={14}
+                value={customerPhone}
+                onChange={e => setCustomerPhone(e.target.value)}
+                placeholder="98765 43210"
+                className="w-full px-3.5 py-2.5 bg-transparent border border-[#1e293b] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl text-sm text-white placeholder-slate-500 outline-none transition-all"
               />
             </div>
 

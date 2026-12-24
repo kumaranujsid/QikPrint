@@ -52,6 +52,7 @@ type PrintJob = {
   payment_status?: string | null
   payment_mode?: string | null
   services?: string | null
+  customer_phone?: string | null
 }
 
 type PrinterInfo = {
@@ -513,6 +514,7 @@ export default function App() {
               payment_status: cj.payment_status ?? null,
               payment_mode: cj.payment_mode ?? null,
               services: cj.services_summary ?? null,
+              customer_phone: cj.customer_phone ?? null,
               message: `Cloud Order from ${customerName}`,
               printer: '',
               file_url: fileUrl,
@@ -2230,6 +2232,15 @@ export default function App() {
                                 {job.payment_status === 'paid' ? '✓ Paid' : job.payment_status === 'claimed' ? 'Says paid, confirm' : 'Unpaid'}
                                 {job.total_amount ? ` ₹${Number(job.total_amount).toFixed(2)}` : ''}
                               </span>
+                            )}
+                            {job.channel === 'cloud' && job.status === 'completed' && !!job.customer_phone && (
+                              <a
+                                href={`https://wa.me/91${job.customer_phone}?text=${encodeURIComponent(`Hello ${(job.customer || '').split(' [')[0]}, your print order${job.token_no ? ' #' + job.token_no : ''} is ready for pickup.${job.total_amount && job.payment_status !== 'paid' ? ' Amount to pay: ₹' + Number(job.total_amount).toFixed(2) + '.' : ''}`)}`}
+                                onClick={(e) => { e.preventDefault(); openUrl((e.currentTarget as HTMLAnchorElement).href).catch(() => window.open((e.currentTarget as HTMLAnchorElement).href, '_blank')) }}
+                                className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-green-600 bg-green-500/10 border-green-500/30 hover:bg-green-500/20"
+                              >
+                                Notify on WhatsApp
+                              </a>
                             )}
                             {!!job.services && (
                               <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-violet-600 bg-violet-500/10 border-violet-500/30">
