@@ -2,6 +2,7 @@ import React from 'react'
 import { QrCode, ScanLine, ShieldCheck, Printer, ArrowRight, Sparkles, Github, Mail, Instagram } from 'lucide-react'
 import { SiteLayout } from '../components/SiteLayout'
 import { AdBanner } from '../components/AdBanner'
+import { Mascot } from '../components/Mascot'
 import { navigateTo, siteConfig } from '../config/siteConfig'
 
 export default function HomePage() {
@@ -9,6 +10,7 @@ export default function HomePage() {
     <SiteLayout activePath="/">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#fbfbfd] via-white to-[#f5f5f7]/60 pt-20 pb-24 sm:pt-28 sm:pb-32">
+        <Mascot className="pointer-events-auto absolute bottom-3 right-3 z-10 h-24 w-24 sm:bottom-8 sm:right-8 sm:h-40 sm:w-40 lg:right-[6%] lg:h-48 lg:w-48" />
         <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1d1d1f] shadow-sm">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
