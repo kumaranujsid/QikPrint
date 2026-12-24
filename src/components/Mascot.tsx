@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
  * Its eyes follow the mouse pointer (or finger), its body leans toward it,
  * it blinks now and then, and it waves a sheet when you click it.
  */
-export function Mascot({ className = '' }: { className?: string }) {
+export function Mascot({ className = '', santa = false }: { className?: string; santa?: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const [look, setLook] = useState({ x: 0, y: 0 })
   const [blink, setBlink] = useState(false)
@@ -104,6 +104,13 @@ export function Mascot({ className = '' }: { className?: string }) {
             {happy
               ? <path d="M88 138 Q100 156 112 138 Z" fill="#0f172a" />
               : <path d="M90 140 Q100 148 110 140" fill="none" stroke="#0f172a" strokeWidth="3.5" strokeLinecap="round" />}
+            {santa && (
+              <g transform="rotate(-14 60 76)">
+                <path d="M28 76 Q44 26 92 38 Q80 50 84 76 Z" fill="#dc2626" />
+                <rect x="22" y="70" width="70" height="14" rx="7" fill="#fff" />
+                <circle cx="94" cy="38" r="8" fill="#fff" />
+              </g>
+            )}
             {/* status light */}
             <circle cx="156" cy="82" r="4" fill="#34d399" />
           </g>
