@@ -21,6 +21,8 @@ import { countPdfPages } from './pdfPages'
 import ShopPaymentSettings from './components/ShopPaymentSettings'
 import ShopTools from './components/ShopTools'
 import SalesReport from './components/SalesReport'
+import CustomerDues from './components/CustomerDues'
+import { DashLang, tr, setDashLang, getInitialDashLang, saveDashLang } from './dashI18n'
 import StalledAlert from './components/StalledAlert'
 import { supabase, ShopRecord, CloudPrintJob, SupporterRecord, deleteTempDoc, downloadTempDoc, getTempDocSignedUrl, SUPABASE_URL } from './supabaseClient'
 import { siteConfig } from './config/siteConfig'
@@ -312,7 +314,9 @@ export default function App() {
 
   // Settings modal & sub-tab
   const [showSettings, setShowSettings] = useState(false)
-  const [settingsTab, setSettingsTab] = useState<'cloud' | 'network' | 'printers' | 'firewall' | 'relay' | 'pay' | 'tools' | 'sales'>('cloud')
+  const [dashLang, setDashLangState] = useState<DashLang>(getInitialDashLang)
+  setDashLang(dashLang)
+  const [settingsTab, setSettingsTab] = useState<'cloud' | 'network' | 'printers' | 'firewall' | 'relay' | 'pay' | 'tools' | 'sales' | 'dues'>('cloud')
   const [deviceName, setDeviceName] = useState<string>('')
   const [isSavingName, setIsSavingName] = useState(false)
 
@@ -2229,7 +2233,7 @@ export default function App() {
                                 job.payment_status === 'paid' ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/30'
                                 : job.payment_status === 'claimed' ? 'text-amber-600 bg-amber-500/10 border-amber-500/30'
                                 : 'text-red-600 bg-red-500/10 border-red-500/30'}`}>
-                                {job.payment_status === 'paid' ? '✓ Paid' : job.payment_status === 'claimed' ? 'Says paid, confirm' : 'Unpaid'}
+                                {tr(job.payment_status === 'paid' ? '✓ Paid' : job.payment_status === 'claimed' ? 'Says paid, confirm' : 'Unpaid')}
                                 {job.total_amount ? ` ₹${Number(job.total_amount).toFixed(2)}` : ''}
                               </span>
                             )}
@@ -2239,7 +2243,7 @@ export default function App() {
                                 onClick={(e) => { e.preventDefault(); openUrl((e.currentTarget as HTMLAnchorElement).href).catch(() => window.open((e.currentTarget as HTMLAnchorElement).href, '_blank')) }}
                                 className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-green-600 bg-green-500/10 border-green-500/30 hover:bg-green-500/20"
                               >
-                                Notify on WhatsApp
+                                {tr('Notify on WhatsApp')}
                               </a>
                             )}
                             {!!job.services && (
@@ -2249,7 +2253,7 @@ export default function App() {
                             )}
                             {job.channel === 'cloud' && job.payment_status === 'counter' && !!job.total_amount && (
                               <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full border text-slate-600 bg-slate-500/10 border-slate-500/30">
-                                Collect ₹{Number(job.total_amount).toFixed(2)}
+                                {tr('Collect')} ₹{Number(job.total_amount).toFixed(2)}
                               </span>
                             )}
 
@@ -2304,7 +2308,7 @@ export default function App() {
                           statusStyle[job.status]
                         }`}
                       >
-                        {statusLabel[job.status]}
+                        {tr(statusLabel[job.status])}
                       </span>
                     </div>
 
@@ -2557,8 +2561,11 @@ export default function App() {
             <div className="flex items-center justify-between p-4 border-b border-border">
               <div className="flex items-center gap-2">
                 <Settings className="w-5 h-5 text-primary" />
-                <h2 className="text-base font-semibold">Settings &amp; Configuration</h2>
+                <h2 className="text-base font-semibold">{tr('Settings & Configuration')}</h2>
               </div>
+              <Button variant="outline" size="sm" onClick={() => { const n: DashLang = dashLang === 'en' ? 'hi' : 'en'; setDashLangState(n); saveDashLang(n) }} className="h-8 text-xs ml-auto mr-1">
+                {dashLang === 'en' ? 'हिन्दी' : 'English'}
+              </Button>
               <Button variant="ghost" size="icon" onClick={() => setShowSettings(false)} className="h-8 w-8">
                 <X className="w-4 h-4" />
               </Button>
@@ -2585,14 +2592,14 @@ export default function App() {
                 onClick={() => setSettingsTab('firewall')}
                 className={`px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 ${settingsTab === 'firewall' ? 'border-primary text-primary bg-card' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
               >
-                <ShieldCheck className="w-3.5 h-3.5" /> Firewall
+                <ShieldCheck className="w-3.5 h-3.5" /> {tr('Firewall')}
               </button>
               <button
                 type="button"
                 onClick={() => setSettingsTab('printers')}
                 className={`px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 ${settingsTab === 'printers' ? 'border-primary text-primary bg-card' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
               >
-                <Printer className="w-3.5 h-3.5" /> Printers
+                <Printer className="w-3.5 h-3.5" /> {tr('Printers')}
               </button>
               {shopRecord && (
                 <button
@@ -2600,17 +2607,17 @@ export default function App() {
                   onClick={() => setSettingsTab('pay')}
                   className={`px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 ${settingsTab === 'pay' ? 'border-primary text-primary bg-card' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                 >
-                  ₹ Prices &amp; Payments
+                  {tr('₹ Prices & Payments')}
                 </button>
               )}
-              {shopRecord && (['tools', 'sales'] as const).map(t => (
+              {shopRecord && (['tools', 'sales', 'dues'] as const).map(t => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setSettingsTab(t)}
                   className={`px-3 py-2 text-xs font-semibold rounded-t-lg transition-colors border-b-2 flex items-center gap-1.5 ${settingsTab === t ? 'border-primary text-primary bg-card' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
                 >
-                  {t === 'tools' ? 'Shop tools' : 'Sales'}
+                  {tr(t === 'tools' ? 'Shop tools' : t === 'sales' ? 'Sales' : 'Udhaar / Dues')}
                 </button>
               ))}
             </div>
@@ -2619,6 +2626,7 @@ export default function App() {
               {settingsTab === 'pay' && shopRecord && <ShopPaymentSettings shop={shopRecord} />}
               {settingsTab === 'tools' && shopRecord && <ShopTools shop={shopRecord} />}
               {settingsTab === 'sales' && shopRecord && <SalesReport />}
+              {settingsTab === 'dues' && shopRecord && <CustomerDues shop={shopRecord} />}
               {/* Tab: Cloud SaaS */}
               {settingsTab === 'cloud' && (
                 <div className="flex flex-col gap-4">

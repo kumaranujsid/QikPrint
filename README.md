@@ -134,3 +134,9 @@ The orders screen warns (with a beep, and a notification if allowed) when a read
 ## WhatsApp "order ready" (v0.4.0)
 
 Customers can enter an optional mobile number on the upload page. After an order is printed, the shop's order card shows **Notify on WhatsApp**, which opens a ready-made message in WhatsApp (free click-to-chat, no business account). Migration: `supabase/migrations/20261224000000_customer_phone.sql`.
+
+## Photo sheets, dues and Hindi dashboard
+
+- **Passport / ID photo sheets:** on the customer page, after choosing a photo, pick Passport (35×45 mm), Stamp (20×25 mm) or Visa (2×2 in). The page tiles copies on the sheet with cut lines and picks the orientation that fits most photos (for example 30 passport photos on A4, 8 on a 4×6).
+- **Udhaar / Dues:** Settings → *Udhaar / Dues* is a private ledger for customers who take print-outs on credit. Add credit or payments, see balances, send a WhatsApp reminder. Migration: `supabase/migrations/20261227000000_customer_dues.sql`.
+- **Hindi dashboard:** a language button in Settings switches the most-used shop dashboard labels (order status, payment badges, settings tabs) to Hindi. Other screens are still English.

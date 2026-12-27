@@ -2,6 +2,7 @@ import { countPdfPages, extractPdfPages, formatPages, parsePageRange, nUpPdf, sh
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase, ShopRecord, isShopLive } from './supabaseClient'
 import { computeTotal, Service } from './pricing'
+import { PhotoSize, PHOTO_SIZES, bestOrientation, photosPerSheet, drawPhotoSheet } from './photoSheet'
 import JobStatusPanel from './components/JobStatusPanel'
 import PagePreview from './components/PagePreview'
 import { Point2D, detectCardCorners, warpPerspectiveTransform } from './lib/cardDetector'
@@ -356,6 +357,7 @@ export default function CustomerUploadPortal() {
   const [placement, setPlacement] = useState<'top' | 'center'>('top')
   const [paperSize, setPaperSize] = useState<'A4' | 'Legal' | '4x6'>('A4')
   const [orientation, setOrientation] = useState<'portrait' | 'landscape'>('portrait')
+  const [photoSize, setPhotoSize] = useState<PhotoSize>('none')
   const [docSides, setDocSides] = useState<'single' | 'double'>('single')
   const [copies, setCopies] = useState<number>(1)
   const [colorMode, setColorMode] = useState<'bw' | 'color'>('bw')
@@ -561,6 +563,19 @@ export default function CustomerUploadPortal() {
     }
     ctx.restore()
   }, [])
+
+  // Passport/ID photo sheet: pick the orientation that fits most photos
+  useEffect(() => {
+    if (photoSize !== 'none') setOrientation(bestOrientation(paperSize, photoSize))
+  }, [photoSize, paperSize])
+
+  const photoPreview = React.useMemo(() => {
+    const src = docProcessed || docImageObj
+    if (photoSize === 'none' || !src) return ''
+    try {
+      return drawPhotoSheet(src as any, paperSize, photoSize, orientation === 'landscape', 40).toDataURL('image/jpeg', 0.8)
+    } catch { return '' }
+  }, [photoSize, paperSize, orientation, docProcessed, docImageObj])
 
   const getPaperSpec = (size: 'A4' | 'Legal' | '4x6', isLandscape: boolean) => {
     const specs = {
@@ -1225,6 +1240,10 @@ export default function CustomerUploadPortal() {
   const generateHighResDocBlob = async (): Promise<Blob> => {
     const src = docProcessed || docImageObj
     if (!src) return selectedDocFile!
+    if (photoSize !== 'none') {
+      const sheet = drawPhotoSheet(src as any, paperSize, photoSize, orientation === 'landscape', 300)
+      return new Promise((resolve) => sheet.toBlob(blob => resolve(blob!), 'image/jpeg', 0.95))
+    }
     const printCanvas = document.createElement('canvas')
     const isLandscape = orientation === 'landscape'
     const spec = getPaperSpec(paperSize, isLandscape)
@@ -1317,6 +1336,7 @@ export default function CustomerUploadPortal() {
         payloadBlob = await generateHighResDocBlob()
         const baseName = selectedDocFile.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_')
         fileName = `${baseName}_${paperSize}.jpg`
+        if (photoSize !== 'none') pageNote = ` · ${photosPerSheet(paperSize, photoSize, orientation === 'landscape')} ${PHOTO_SIZES[photoSize].label} photos`
       } else {
         payloadBlob = selectedDocFile
         fileName = selectedDocFile.name
@@ -2136,6 +2156,32 @@ export default function CustomerUploadPortal() {
                 </div>
               </div>
             </div>
+
+            {/* Passport / ID photo sheet */}
+            {!!docImageObj && (
+              <div className="mb-4">
+                <label className="block text-xs font-semibold text-slate-200 mb-1.5">
+                  {lang === 'hi' ? 'पासपोर्ट / ID फ़ोटो शीट' : 'Passport / ID photo sheet'}
+                </label>
+                <select
+                  value={photoSize}
+                  onChange={e => { setPhotoSize(e.target.value as PhotoSize); if (e.target.value !== 'none') setDocFilter('original') }}
+                  className="w-full h-10 px-3 bg-[#090d16] border border-[#1e293b] rounded-xl text-xs font-semibold text-white outline-none focus:border-blue-500"
+                >
+                  <option value="none">{lang === 'hi' ? 'सामान्य (एक फ़ोटो)' : 'Normal (one picture)'}</option>
+                  {(Object.keys(PHOTO_SIZES) as Array<keyof typeof PHOTO_SIZES>).map(k => (
+                    <option key={k} value={k}>
+                      {PHOTO_SIZES[k].label} {lang === 'hi' ? '- कई कॉपी एक शीट पर' : `- ${photosPerSheet(paperSize, k, orientation === 'landscape')} per sheet`}
+                    </option>
+                  ))}
+                </select>
+                {photoSize !== 'none' && !!photoPreview && (
+                  <div className="mt-2 max-w-[220px] mx-auto rounded overflow-hidden shadow-2xl border border-[#1e293b]">
+                    <img src={photoPreview} alt="Photo sheet preview" className="w-full h-auto block bg-white" />
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Copies & Color Mode */}
             <div className="grid grid-cols-2 gap-3 mb-5">
